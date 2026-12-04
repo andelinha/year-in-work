@@ -1,0 +1,34 @@
+{
+  "name": "Ink",
+  "description": "Cool and precise. Navy ink and pale porcelain surfaces, a cobalt-to-sky glow, Instrument Serif headlines, white cards with cobalt accents.",
+  "modes": {
+    "dark": {
+      "bg": "#111830", "ink": "#F4F6FF", "muted": "#A6AECB", "accent": "#AEBBFF",
+      "pill_bg": "#DEE4FF", "pill_ink": "#111830",
+      "glow": ["#4F74F5", "#45AEDB"], "dots": "rgba(235,240,255,.15)", "line": "rgba(240,244,255,.3)",
+      "tile": "rgba(240,244,255,.07)", "tile_ink": "#AEBBFF", "tile_line": "rgba(240,244,255,.16)",
+      "stack": ["#D3D8E8", "#AEB5CC"], "shadow": 0.3
+    },
+    "light": {
+      "bg": "#F1F3FA", "ink": "#111830", "muted": "#525B79", "accent": "#3348D1",
+      "pill_bg": "transparent", "pill_ink": "#111830", "pill_line": "#111830",
+      "glow": ["#8EA5FA", "#C2E5F5"], "dots": "rgba(255,255,255,.55)", "line": "rgba(17,24,48,.24)",
+      "tile": "#FFFFFF", "tile_ink": "#3348D1",
+      "stack": ["#DCE1F2", "#C6CDE6"], "shadow": 0.1
+    }
+  },
+  "card": {
+    "bg": "#FFFFFF", "ink": "#111830", "muted": "#68708C", "line": "#E4E7F0", "chip": "#EFF1F7", "chip_ink": "#373F5C",
+    "brand": "#3348D1", "brand_soft": "#E8EBFD", "bar": "#E2E6F1", "bar2": "#9DB0F7", "mint": "#DEE4FF", "mint_ink": "#111830"
+  },
+  "chart": ["#3348D1", "#45AEDB", "#F2B544", "#B7BFD9", "#111830"],
+  "fonts": {
+    "display": {"files": {"400": "fonts/InstrumentSerif-Regular.ttf", "400 italic": "fonts/InstrumentSerif-Italic.ttf"},
+                "tracking": "-0.01em", "line_height": 1.04, "scale": 1.2},
+    "body": {"files": {"400": "fonts/InstrumentSans-Regular.ttf", "500 700": "fonts/InstrumentSans-Bold.ttf", "400 italic": "fonts/InstrumentSans-Italic.ttf"}}
+  },
+  "icons": null,
+  "logo": null,
+  "wordmark": null,
+  "sequence": {"intro": "dark", "closing": "dark", "summary": "dark"}
+}

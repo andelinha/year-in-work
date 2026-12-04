@@ -1,0 +1,12 @@
+out/
+*.part.mp4
+__pycache__/
+.DS_Store
+config/company.md
+content*.json
+findings.md
+data.json
+# Company brand packs usually contain trademarked logos: keep them out of public forks
+brands/*
+!brands/README.md
+!brands/_template/

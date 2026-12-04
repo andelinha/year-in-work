@@ -1,0 +1,34 @@
+{
+  "name": "Paper",
+  "description": "Warm and editorial. Espresso and paper surfaces, a terracotta-to-ochre sunrise from below, Instrument Serif headlines, cream cards. The default.",
+  "modes": {
+    "dark": {
+      "bg": "#1F1B17", "ink": "#FBF6EF", "muted": "#BCB1A4", "accent": "#F4A57E",
+      "pill_bg": "#F5E1D2", "pill_ink": "#1F1B17",
+      "glow": ["#E2714A", "#D9A659"], "dots": "rgba(255,244,232,.16)", "line": "rgba(255,248,240,.3)",
+      "tile": "rgba(255,248,240,.07)", "tile_ink": "#F4A57E", "tile_line": "rgba(255,248,240,.16)",
+      "stack": ["#DCD2C6", "#B9AC9D"], "shadow": 0.3
+    },
+    "light": {
+      "bg": "#F6F1E8", "ink": "#1F1B17", "muted": "#6B6158", "accent": "#C2502B",
+      "pill_bg": "transparent", "pill_ink": "#1F1B17", "pill_line": "#1F1B17",
+      "glow": ["#EE9B70", "#F3D6A4"], "dots": "rgba(255,255,255,.55)", "line": "rgba(31,27,23,.24)",
+      "tile": "#FFFDF9", "tile_ink": "#C2502B",
+      "stack": ["#EADFCF", "#DCCCB7"], "shadow": 0.1
+    }
+  },
+  "card": {
+    "bg": "#FFFDF9", "ink": "#1F1B17", "muted": "#7A7067", "line": "#EDE5DA", "chip": "#F4EEE5", "chip_ink": "#4A4139",
+    "brand": "#C2502B", "brand_soft": "#FBEADF", "bar": "#EEE5D9", "bar2": "#E9B597", "mint": "#F5E1D2", "mint_ink": "#1F1B17"
+  },
+  "chart": ["#C2502B", "#E3A33E", "#56756A", "#D9C6AF", "#1F1B17"],
+  "fonts": {
+    "display": {"files": {"400": "fonts/InstrumentSerif-Regular.ttf", "400 italic": "fonts/InstrumentSerif-Italic.ttf"},
+                "tracking": "-0.01em", "line_height": 1.04, "scale": 1.2},
+    "body": {"files": {"400": "fonts/InstrumentSans-Regular.ttf", "500 700": "fonts/InstrumentSans-Bold.ttf", "400 italic": "fonts/InstrumentSans-Italic.ttf"}}
+  },
+  "icons": null,
+  "logo": null,
+  "wordmark": null,
+  "sequence": {"intro": "dark", "closing": "dark", "summary": "dark"}
+}

@@ -1,0 +1,270 @@
+{
+  "_note": "Sample content for a fictional person at a fictional company. Replace everything.",
+  "theme": "paper",
+  "person": {
+    "name": "Sam Rivera",
+    "role": "Product Designer",
+    "company": "Northwind",
+    "year": 2026
+  },
+  "scenes": [
+    {
+      "type": "intro",
+      "kicker": "My 2026 at Northwind",
+      "title": "A year of shipping, *learning* and a lot of Figma",
+      "subtitle": "Here's what the year looked like from my desk"
+    },
+    {
+      "type": "bignumber",
+      "kicker": "I spent this year in",
+      "value": "312",
+      "label": "design reviews",
+      "caption": "That's more than one every working day.",
+      "floaters": [
+        {
+          "text": "40 new components",
+          "icon": "sparkle"
+        },
+        {
+          "text": "5 launches",
+          "icon": "target"
+        }
+      ]
+    },
+    {
+      "type": "bars",
+      "kicker": "When the work happened",
+      "title": "My busiest month was *October*",
+      "items": [
+        {
+          "label": "J",
+          "value": 18
+        },
+        {
+          "label": "F",
+          "value": 22
+        },
+        {
+          "label": "M",
+          "value": 30
+        },
+        {
+          "label": "A",
+          "value": 26
+        },
+        {
+          "label": "M",
+          "value": 24
+        },
+        {
+          "label": "J",
+          "value": 19
+        },
+        {
+          "label": "J",
+          "value": 21
+        },
+        {
+          "label": "A",
+          "value": 15
+        },
+        {
+          "label": "S",
+          "value": 33
+        },
+        {
+          "label": "O",
+          "value": 41
+        },
+        {
+          "label": "N",
+          "value": 36
+        },
+        {
+          "label": "D",
+          "value": 12
+        }
+      ],
+      "note": "Design reviews per month"
+    },
+    {
+      "type": "facts",
+      "kicker": "Fun facts",
+      "title": "Four things you'd *never guess*",
+      "facts": [
+        {
+          "question": "How long did I spend in design reviews?",
+          "value": "234 hours",
+          "label": "in design reviews",
+          "detail": "Nearly 10 days, back to back",
+          "icon": "video"
+        },
+        {
+          "question": "Which day was review day?",
+          "value": "Thursday",
+          "label": "my review day",
+          "detail": "1 in 4 reviews landed on a Thursday",
+          "icon": "calendar"
+        },
+        {
+          "question": "Which word did I type most?",
+          "value": "“ship”",
+          "label": "my most-typed word on Slack",
+          "detail": "212 times this year",
+          "icon": "chat"
+        },
+        {
+          "question": "What was my busiest day?",
+          "value": "Oct. 14",
+          "label": "my busiest day",
+          "detail": "9 reviews before dinner",
+          "icon": "target"
+        }
+      ]
+    },
+    {
+      "type": "donut",
+      "kicker": "Where my time went",
+      "title": "Mostly making, some meeting",
+      "items": [
+        {
+          "label": "Designing",
+          "value": 46
+        },
+        {
+          "label": "Research",
+          "value": 21
+        },
+        {
+          "label": "Reviews",
+          "value": 18
+        },
+        {
+          "label": "Mentoring",
+          "value": 15
+        }
+      ],
+      "center": {
+        "value": "46%",
+        "label": "designing"
+      }
+    },
+    {
+      "type": "top",
+      "kicker": "My top 5",
+      "title": "Projects that defined my year",
+      "items": [
+        {
+          "name": "Checkout redesign",
+          "detail": "Shipped in March"
+        },
+        {
+          "name": "Design system 2.0",
+          "detail": "40 new components"
+        },
+        {
+          "name": "Mobile onboarding",
+          "detail": "Research to launch"
+        },
+        {
+          "name": "Accessibility audit",
+          "detail": "Every core flow"
+        },
+        {
+          "name": "AI prototyping guild",
+          "detail": "Started it, still running"
+        }
+      ]
+    },
+    {
+      "type": "timeline",
+      "kicker": "The year in moments",
+      "title": "From kickoff to launch",
+      "items": [
+        {
+          "when": "Feb.",
+          "label": "Joined the payments squad"
+        },
+        {
+          "when": "May",
+          "label": "Design system 2.0 went live"
+        },
+        {
+          "when": "Aug.",
+          "label": "First talk at a design meetup"
+        },
+        {
+          "when": "Nov.",
+          "label": "Mobile onboarding shipped"
+        }
+      ]
+    },
+    {
+      "type": "win",
+      "kicker": "Proudest moment",
+      "title": "Turned a 9-step checkout into *3*",
+      "body": "Fewer steps, clearer copy and a lot of testing with real customers.",
+      "tag": "Product"
+    },
+    {
+      "type": "persona",
+      "kicker": "My work persona",
+      "name": "The Bridge Builder",
+      "body": "Happiest between research, engineering and the people we design for.",
+      "traits": [
+        "Curious",
+        "Systems thinker",
+        "Mentor"
+      ]
+    },
+    {
+      "type": "list",
+      "kicker": "What I learned",
+      "title": "Three things I'm keeping",
+      "items": [
+        "Show the prototype, not the deck.",
+        "Small design-system wins add up fast.",
+        "AI is a great first draft and a poor final one."
+      ]
+    },
+    {
+      "type": "closing",
+      "kicker": "Into 2027",
+      "title": "Next year: fewer screens, *better* journeys",
+      "body": "Thank you to everyone who reviewed, tested and shipped with me.",
+      "cta": "northwind.example"
+    }
+  ],
+  "summary": {
+    "kicker": "2026 wrapped up",
+    "title": "My year in work",
+    "stats": [
+      {
+        "value": "312",
+        "label": "design reviews"
+      },
+      {
+        "value": "40",
+        "label": "new components"
+      },
+      {
+        "value": "5",
+        "label": "launches"
+      }
+    ],
+    "top": [
+      {
+        "name": "Checkout redesign"
+      },
+      {
+        "name": "Design system 2.0"
+      },
+      {
+        "name": "Mobile onboarding"
+      }
+    ],
+    "persona": "The Bridge Builder",
+    "next": "Into 2027: fewer screens, better journeys."
+  },
+  "caption": "Write 120 to 220 words in your own voice. Put links in the first comment."
+}
