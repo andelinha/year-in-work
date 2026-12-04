@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.png" alt="Year in Work: your year at work, turned into an animated recap you can actually share" width="100%">
+  <img src="docs/banner.png" alt="Year in Work: your year at work, turned into an animated recap you can share, in the style you pick: terminal, paper, ink or your brand" width="100%">
 </p>
 
 <p align="center">
@@ -14,17 +14,17 @@
   <a href="#quick-start"><b>Quick start</b></a> ·
   <a href="#works-with-your-stack"><b>Works with your stack</b></a> ·
   <a href="#scenes"><b>Scenes</b></a> ·
-  <a href="#themes-and-your-own-brand"><b>Themes</b></a> ·
+  <a href="#styles"><b>Styles</b></a> ·
   <a href="#privacy-by-design"><b>Privacy</b></a> ·
   <a href="#faq"><b>FAQ</b></a> ·
   <a href="CONTRIBUTING.md"><b>Contribute</b></a>
 </p>
 
 <p align="center">
-  <img src="examples/output/preview.gif" width="300" alt="Animated preview: intro, a chart that plays the year back, fun facts that flip over">
+  <img src="examples/output/preview.gif" width="360" alt="Animated preview: the same chart scene playing in the terminal, paper and ink styles">
 </p>
 
-**Year in Work** is an open-source [Claude](https://claude.ai) skill and renderer. Ask Claude *"make my year in work"*: it looks at the tools you already use, finds your highlights, counts what you did, and turns it into an animated recap you can post on LinkedIn or share with your team. You get two editions every time: a **public** one that's safe to post and an **internal** one for colleagues.
+**Year in Work** is an open-source [Claude](https://claude.ai) skill and renderer. Ask Claude *"make my year in work"*: it looks at the tools you already use, finds your highlights, counts what you did, and turns it into an animated recap you can post on LinkedIn or share with your team. Before it builds, Claude asks which **style** you want: animated ASCII, a warm or a cool product deck, or your own brand. You get two editions every time: a **public** one that's safe to post and an **internal** one for colleagues.
 
 ## Features
 
@@ -33,7 +33,7 @@
 - **Counted, not guessed.** Every number has a method behind it (for example, "calendar events titled *interview*, Jan. 1 to Dec. 4").
 - **Safe to share.** Each fact is sorted into public, internal or private before anything is rendered.
 - **Made to be watched.** A chart that plays your year back month by month, fun facts that flip like a guessing game, numbers that count up, cards dealt in, and a cursor that clicks through the highlights.
-- **Your brand.** Two built-in themes, plus a brand kit you fill with your own guidelines, logo, fonts and icons.
+- **Your style.** Claude asks before it builds: **terminal** (animated ASCII), **paper**, **ink**, or **your brand** from a kit you fill with your own guidelines, logo, fonts and icons. Every scene works in every style.
 - **Runs anywhere.** Deterministic, offline renderer; a self-contained `motion.html` plays in any browser; 4:5, 9:16 and 1:1.
 
 ## What you get
@@ -105,42 +105,101 @@ flowchart LR
 
 `scripts/render.py` turns a content file and a theme into one self-contained HTML page. `engine/engine.js` draws every frame as a pure function of `(scene, time)`, so renders are deterministic; the renderer steps through the frames in headless Chromium, encodes each scene with ffmpeg, and joins them into one MP4.
 
+## Styles
+
+Claude asks which style you want before it builds (or say it up front: *"make my year in work in terminal"*). The content stays the same, so you can render it again in another style at any time.
+
+<p align="center"><img src="docs/styles.png" alt="The same two scenes in the terminal, paper and ink styles" width="100%"></p>
+
+| Style | What it looks like | Good for |
+|---|---|---|
+| `terminal` | Animated ASCII where everything is text. Boxed headers type themselves, numbers are banners of `#`, bars are filled with `#`, `=`, `:` and dots, and boxes and frames are drawn with `+ - \|`. Dithered character images (an eye, a globe, a sunrise) move inside ASCII frames, and the share card is a printed receipt. JetBrains Mono. | Personal and brand-free recaps, technical audiences, standing out in a feed |
+| `paper` | A calm product deck. Serif headlines on espresso and paper surfaces lit by a terracotta glow, white cards whose charts grow, numbers that count up and a cursor that clicks through. Instrument Serif and Sans ([design notes](docs/design-philosophy.md)). | Warm, editorial recaps |
+| `ink` | The same deck in navy and porcelain with a cobalt glow. | Cooler, corporate recaps |
+| your brand | Your guide, logo, fonts, icons and imagery, applied to the deck. Copy [`brands/_template/`](brands/_template) to `brands/<your-brand>/`, add your material and ask Claude to *"build my brand pack"*. It fills in `theme.json` and shows you test frames first. Brand packs are git-ignored, so trademarks stay out of public forks ([`brands/README.md`](brands/README.md)). | Company and team recaps |
+
+Styles are plain JSON in [`themes/`](themes). A theme with `"engine": "ascii"` uses the ASCII engine, and any other theme uses the deck engine. New styles from the community are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+**Pace:** scenes stay on screen long enough to read, whatever the style. Each scene lasts until its last animation ends, plus reading time for the words on it. `"pace": "relaxed"` is the default; use `"normal"` for a quicker cut or `"slow"` for more air (or `--pace`).
+
 ## Scenes
+
+Every scene exists in every style. Also available: `statement`, `stats` and `quote`.
+
+<details open>
+<summary><b>terminal</b></summary>
 
 <table>
   <tr>
-    <td align="center"><img src="examples/output/scenes/01-intro.jpg" width="180" alt=""><br><sub><b>intro</b> · profile card</sub></td>
-    <td align="center"><img src="examples/output/scenes/02-big-number.jpg" width="180" alt=""><br><sub><b>bignumber</b> · counts up</sub></td>
-    <td align="center"><img src="examples/output/scenes/03-chart.jpg" width="180" alt=""><br><sub><b>bars</b> · plays the year back</sub></td>
-    <td align="center"><img src="examples/output/scenes/04-fun-facts.jpg" width="180" alt=""><br><sub><b>facts</b> · flip to reveal</sub></td>
+    <td align="center"><img src="examples/output/terminal/01-intro.jpg" width="180" alt="intro scene in the terminal style"><br><sub><b>intro</b> · who you are</sub></td>
+    <td align="center"><img src="examples/output/terminal/02-big-number.jpg" width="180" alt="bignumber scene in the terminal style"><br><sub><b>bignumber</b> · your main number</sub></td>
+    <td align="center"><img src="examples/output/terminal/03-chart.jpg" width="180" alt="bars scene in the terminal style"><br><sub><b>bars</b> · plays the year back</sub></td>
+    <td align="center"><img src="examples/output/terminal/04-fun-facts.jpg" width="180" alt="facts scene in the terminal style"><br><sub><b>facts</b> · guess, then reveal</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="examples/output/scenes/05-donut.jpg" width="180" alt=""><br><sub><b>donut</b> · where time went</sub></td>
-    <td align="center"><img src="examples/output/scenes/06-top-5.jpg" width="180" alt=""><br><sub><b>top</b> · ranked list</sub></td>
-    <td align="center"><img src="examples/output/scenes/07-timeline.jpg" width="180" alt=""><br><sub><b>timeline</b> · progress card</sub></td>
-    <td align="center"><img src="examples/output/scenes/08-win.jpg" width="180" alt=""><br><sub><b>win</b> · proudest moment</sub></td>
+    <td align="center"><img src="examples/output/terminal/05-donut.jpg" width="180" alt="donut scene in the terminal style"><br><sub><b>donut</b> · where time went</sub></td>
+    <td align="center"><img src="examples/output/terminal/06-top-5.jpg" width="180" alt="top scene in the terminal style"><br><sub><b>top</b> · ranked list</sub></td>
+    <td align="center"><img src="examples/output/terminal/07-timeline.jpg" width="180" alt="timeline scene in the terminal style"><br><sub><b>timeline</b> · moments in order</sub></td>
+    <td align="center"><img src="examples/output/terminal/08-win.jpg" width="180" alt="win scene in the terminal style"><br><sub><b>win</b> · proudest moment</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="examples/output/scenes/09-persona.jpg" width="180" alt=""><br><sub><b>persona</b> · your work persona</sub></td>
-    <td align="center"><img src="examples/output/scenes/10-lessons.jpg" width="180" alt=""><br><sub><b>list</b> · lessons</sub></td>
-    <td align="center"><img src="examples/output/scenes/11-closing.jpg" width="180" alt=""><br><sub><b>closing</b> · thanks and next</sub></td>
-    <td align="center"><img src="examples/output/share-card.jpg" width="180" alt=""><br><sub><b>share card</b> · one image</sub></td>
+    <td align="center"><img src="examples/output/terminal/09-persona.jpg" width="180" alt="persona scene in the terminal style"><br><sub><b>persona</b> · your work persona</sub></td>
+    <td align="center"><img src="examples/output/terminal/10-lessons.jpg" width="180" alt="list scene in the terminal style"><br><sub><b>list</b> · lessons</sub></td>
+    <td align="center"><img src="examples/output/terminal/11-closing.jpg" width="180" alt="closing scene in the terminal style"><br><sub><b>closing</b> · thanks and next</sub></td>
+    <td align="center"><img src="examples/output/terminal/share-card.jpg" width="180" alt="share card scene in the terminal style"><br><sub><b>share card</b> · one image</sub></td>
   </tr>
 </table>
+</details>
 
-Also available: `statement`, `stats` and `quote`. Scenes alternate between a dark and a light surface, with slowly drifting blurred colour and light rising from below; see [`docs/design-philosophy.md`](docs/design-philosophy.md).
+<details>
+<summary><b>paper</b></summary>
 
-## Themes and your own brand
+<table>
+  <tr>
+    <td align="center"><img src="examples/output/paper/01-intro.jpg" width="180" alt="intro scene in the paper style"><br><sub><b>intro</b> · who you are</sub></td>
+    <td align="center"><img src="examples/output/paper/02-big-number.jpg" width="180" alt="bignumber scene in the paper style"><br><sub><b>bignumber</b> · your main number</sub></td>
+    <td align="center"><img src="examples/output/paper/03-chart.jpg" width="180" alt="bars scene in the paper style"><br><sub><b>bars</b> · plays the year back</sub></td>
+    <td align="center"><img src="examples/output/paper/04-fun-facts.jpg" width="180" alt="facts scene in the paper style"><br><sub><b>facts</b> · guess, then reveal</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="examples/output/paper/05-donut.jpg" width="180" alt="donut scene in the paper style"><br><sub><b>donut</b> · where time went</sub></td>
+    <td align="center"><img src="examples/output/paper/06-top-5.jpg" width="180" alt="top scene in the paper style"><br><sub><b>top</b> · ranked list</sub></td>
+    <td align="center"><img src="examples/output/paper/07-timeline.jpg" width="180" alt="timeline scene in the paper style"><br><sub><b>timeline</b> · moments in order</sub></td>
+    <td align="center"><img src="examples/output/paper/08-win.jpg" width="180" alt="win scene in the paper style"><br><sub><b>win</b> · proudest moment</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="examples/output/paper/09-persona.jpg" width="180" alt="persona scene in the paper style"><br><sub><b>persona</b> · your work persona</sub></td>
+    <td align="center"><img src="examples/output/paper/10-lessons.jpg" width="180" alt="list scene in the paper style"><br><sub><b>list</b> · lessons</sub></td>
+    <td align="center"><img src="examples/output/paper/11-closing.jpg" width="180" alt="closing scene in the paper style"><br><sub><b>closing</b> · thanks and next</sub></td>
+    <td align="center"><img src="examples/output/paper/share-card.jpg" width="180" alt="share card scene in the paper style"><br><sub><b>share card</b> · one image</sub></td>
+  </tr>
+</table>
+</details>
 
-<p align="center"><img src="docs/themes.png" alt="The same scenes in the Paper and Ink themes" width="100%"></p>
+<details>
+<summary><b>ink</b></summary>
 
-- **Paper** (default): espresso and paper surfaces with a terracotta sunrise. **Ink**: navy and porcelain with a cobalt glow. Both use Instrument Serif and Instrument Sans.
-- **Terminal**: an animated ASCII look where everything is text. Boxed headers type themselves, numbers are banners of `#` that decode, bars are filled with `#`, `=`, `:` and dots, and boxes, chips and the window are drawn with `+ - | [ ]`. Dithered character images (a watching eye, a turning globe, a sunrise over water) move inside ASCII frames, a character field drifts behind, and the share card is a receipt printed in characters. One monospace face (JetBrains Mono). Use it with `--theme terminal`.
-
-<p align="center"><img src="docs/terminal.png" alt="The Terminal theme: a dithered ASCII eye, a dot-matrix number beside a turning globe, a bar chart in block characters and fun-fact boxes" width="100%"></p>
-
-- **Pace:** scenes stay on screen long enough to read. Each scene lasts until its last animation ends, plus reading time for the words on it. `"pace": "relaxed"` is the default; use `"normal"` for a quicker cut or `"slow"` for more air (or `--pace`).
-- **Your brand:** copy [`brands/_template/`](brands/_template) to `brands/<your-brand>/`, drop in your brand guide (PDF, slides, screenshots or links), logo, fonts, approved icons and imagery, and ask Claude to *"build my brand pack"*. It reads the guide, fills in `theme.json` and shows you test frames first. Brand packs are git-ignored, so trademarks stay out of public forks. Details in [`brands/README.md`](brands/README.md).
+<table>
+  <tr>
+    <td align="center"><img src="examples/output/ink/01-intro.jpg" width="180" alt="intro scene in the ink style"><br><sub><b>intro</b> · who you are</sub></td>
+    <td align="center"><img src="examples/output/ink/02-big-number.jpg" width="180" alt="bignumber scene in the ink style"><br><sub><b>bignumber</b> · your main number</sub></td>
+    <td align="center"><img src="examples/output/ink/03-chart.jpg" width="180" alt="bars scene in the ink style"><br><sub><b>bars</b> · plays the year back</sub></td>
+    <td align="center"><img src="examples/output/ink/04-fun-facts.jpg" width="180" alt="facts scene in the ink style"><br><sub><b>facts</b> · guess, then reveal</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="examples/output/ink/05-donut.jpg" width="180" alt="donut scene in the ink style"><br><sub><b>donut</b> · where time went</sub></td>
+    <td align="center"><img src="examples/output/ink/06-top-5.jpg" width="180" alt="top scene in the ink style"><br><sub><b>top</b> · ranked list</sub></td>
+    <td align="center"><img src="examples/output/ink/07-timeline.jpg" width="180" alt="timeline scene in the ink style"><br><sub><b>timeline</b> · moments in order</sub></td>
+    <td align="center"><img src="examples/output/ink/08-win.jpg" width="180" alt="win scene in the ink style"><br><sub><b>win</b> · proudest moment</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="examples/output/ink/09-persona.jpg" width="180" alt="persona scene in the ink style"><br><sub><b>persona</b> · your work persona</sub></td>
+    <td align="center"><img src="examples/output/ink/10-lessons.jpg" width="180" alt="list scene in the ink style"><br><sub><b>list</b> · lessons</sub></td>
+    <td align="center"><img src="examples/output/ink/11-closing.jpg" width="180" alt="closing scene in the ink style"><br><sub><b>closing</b> · thanks and next</sub></td>
+    <td align="center"><img src="examples/output/ink/share-card.jpg" width="180" alt="share card scene in the ink style"><br><sub><b>share card</b> · one image</sub></td>
+  </tr>
+</table>
+</details>
 
 ## Privacy by design
 
@@ -162,8 +221,8 @@ references/              data sources, sharing tiers, scenes, writing, role lens
 scripts/render.py        content + theme -> HTML -> video, carousel, share card
 scripts/count_events.py  calendar exports (.ics, CSV) -> counts and fun facts
 scripts/music.py         optional background music, composed in code
-engine/                  layout (CSS) and animation (JS) of every scene
-themes/                  Paper and Ink
+engine/                  the deck engine (engine.*) and the ASCII engine (ascii.*)
+themes/                  the styles: terminal, paper, ink
 brands/_template/        the brand kit for your own guidelines
 schema/                  JSON Schema for content files
 examples/                sample content and rendered previews
@@ -212,7 +271,7 @@ Run `make check` to see what's available. Without ffmpeg use `--no-video`; witho
 
 - [ ] More role lenses with example content (support, design, data)
 - [ ] Optional voice-over captions
-- [ ] More themes from the community
+- [ ] More styles from the community
 - [ ] Localised copy (Portuguese, Spanish, French)
 
 Ideas welcome in [issues](https://github.com/andelinha/year-in-work/issues/new/choose).

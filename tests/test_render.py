@@ -63,3 +63,10 @@ def test_music_composer_is_optional_and_well_formed():
         assert x.shape == (4 * music.SR, 2)
         assert np.max(np.abs(x)) <= 1.0
         assert np.sqrt(np.mean(x ** 2)) > 0.01, f"{style} is silent"
+
+
+@pytest.mark.parametrize("path", sorted((ROOT / "themes").glob("*.json")), ids=lambda p: p.stem)
+def test_every_style_is_offered(path):
+    """Claude offers styles from references/styles.md, so every built-in theme must be listed there with a description."""
+    assert f"`{path.stem}`" in (ROOT / "references" / "styles.md").read_text(), f"add {path.stem} to references/styles.md"
+    assert json.loads(path.read_text()).get("description"), f"{path.stem} needs a description"

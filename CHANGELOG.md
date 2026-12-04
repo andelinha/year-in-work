@@ -9,6 +9,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - `pace` in content files and `--pace` on the command line (`relaxed`, `normal`, `slow`).
 
 ### Changed
+- **Style-agnostic.** The skill asks which style the person wants before it builds (terminal, paper, ink or their brand, plus any style installed in `themes/`), with the best fit first and a default when nobody answers. New `references/styles.md`; the README, banner, preview and scene gallery now show every style.
 - Scenes now last until their last animation ends plus reading time for the words on them, instead of a fixed length. The default pace is slower, so text stays readable; headline words, exits and transitions are gentler.
 
 ## [1.0.0] - 2026-12-04

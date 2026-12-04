@@ -37,9 +37,9 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: python scripts/render.py --check
-      - run: python scripts/render.py examples/sample.json out/paper --stills
-      - run: python scripts/render.py examples/sample.json out/ink --stills --theme ink
-      - run: python scripts/render.py examples/sample.json out/card --no-video
+      - name: Render sample stills in every style
+        run: for style in themes/*.json; do python scripts/render.py examples/sample.json "out/$(basename "$style" .json)" --stills --theme "$style"; done
+      - run: python scripts/render.py examples/sample.json out/card --no-video --theme terminal
       - uses: actions/upload-artifact@v4
         with:
           name: sample-stills

@@ -1,13 +1,13 @@
 ---
 name: year-in-work
-description: Turn someone's year at work into an animated year-in-review video (a "wrapped"-style recap with the calm look of a product deck), built from whatever work tools they use (Slack or Microsoft Teams or Google Chat, Gmail or Outlook, Google or Microsoft calendars, Drive, OneDrive, SharePoint, Notion, Confluence, Jira, GitHub, CRMs, meeting notes) or from files they upload, and tailored to their role. Makes two editions, an internal one for colleagues and a public one that is safe for LinkedIn, plus a carousel PDF and a share card. Use when someone asks for their year in review, a work wrapped, an end-of-year recap, an annual summary, a LinkedIn year-in-review post, or "what did I do this year".
+description: Turn someone's year at work into an animated year-in-review video (a "wrapped"-style recap in the style they pick: animated ASCII terminal, a warm or cool product deck, or their own brand), built from whatever work tools they use (Slack or Microsoft Teams or Google Chat, Gmail or Outlook, Google or Microsoft calendars, Drive, OneDrive, SharePoint, Notion, Confluence, Jira, GitHub, CRMs, meeting notes) or from files they upload, and tailored to their role. Makes two editions, an internal one for colleagues and a public one that is safe for LinkedIn, plus a carousel PDF and a share card. Use when someone asks for their year in review, a work wrapped, an end-of-year recap, an annual summary, a LinkedIn year-in-review post, or "what did I do this year".
 ---
 
 # Year in work
 
 Builds a personal year-in-review from the person's own work tools and renders it as:
 
-- an animated **video** (MP4, 4:5 for LinkedIn by default, 9:16 or 1:1 on request) in a clean product-deck style: serif headlines on alternating dark and light surfaces lit from below, white cards with charts that grow, numbers that count up, a top-5 list, a work persona and a cursor that clicks through the highlights,
+- an animated **video** (MP4, 4:5 for LinkedIn by default, 9:16 or 1:1 on request) in the **style the person picks** (see `references/styles.md`): `terminal` (animated ASCII, where everything is text), `paper` or `ink` (a calm product deck with charts that grow and numbers that count up), or their own brand,
 - a **carousel PDF** (one page per scene, for LinkedIn document posts),
 - a **share card** (one image),
 - a **caption** to paste.
@@ -30,13 +30,14 @@ The person running the skill is the subject.
 ## Files
 
 - `config/company.md` · optional company profile: name, theme, public-fact sources, internal terms, sharing rules. **Read it first if it exists.** `config/company.example.md` shows the format.
+- `references/styles.md` · the styles, how to ask which one the person wants, and what to do with the answer. **Read before step 1.**
 - `references/role-lenses.md` · what to look for per role and which numbers make good charts.
 - `references/sources.md` · how to map the person's stack (any chat, mail, calendar, documents, meetings, tracker or CRM), which connectors to suggest, which files to ask for, search patterns by category, and how to count things.
 - `scripts/count_events.py` · counts an `.ics` or CSV calendar export (or events you saved from any calendar connector): per month, hours, favourite day and hour, longest streak, busiest day.
 - `references/sharing-tiers.md` · how to sort every fact into public, internal or private, and how to cross-check. **Read before drafting either edition.**
 - `references/scenes.md` · every scene type, its fields and when to use it.
 - `references/writing.md` · copy rules for the scenes and caption.
-- `scripts/render.py` · the renderer. `themes/` · built-in looks. `brands/` · company brand packs; `brands/_template/` is the folder people copy to add their own brand guide, logo, fonts, icons and imagery.
+- `scripts/render.py` · the renderer. `themes/` · the built-in styles (terminal, paper, ink). `brands/` · company brand packs; `brands/_template/` is the folder people copy to add their own brand guide, logo, fonts, icons and imagery.
 - `references/brand-pack.md` · how to turn a brand guide into a brand pack.
 - `examples/sample.json` · a complete example.
 
@@ -44,12 +45,13 @@ The person running the skill is the subject.
 
 ### 1. Set up
 
-- If `config/company.md` exists, read it. Otherwise find the company name from the person's email domain or chat workspace, and use the `paper` theme unless they pick another (`ls themes brands`). For a personal, brand-free year that should stand out, offer `terminal` (animated ASCII).
-- **Their own brand.** If there is a brand pack in `brands/<name>/` with an empty or template `theme.json`, or the person shares a brand guide (upload, link or drive folder), build the brand pack first with `references/brand-pack.md`, show two or three test stills and get a yes before going on. If they have no brand material, offer `brands/_template/` and carry on with a built-in theme.
+- If `config/company.md` exists, read it. Otherwise find the company name from the person's email domain or chat workspace.
+- **Ask for the style first** (`references/styles.md`), unless the person already named one. This is the one question you ask before you start. Offer every installed style (`ls themes brands`), with the best fit first. If nobody answers, use the recommended style and say so.
+- **Their own brand.** If they pick their brand and there is a brand pack in `brands/<name>/` with an empty or template `theme.json`, or the person shares a brand guide (upload, link or drive folder), build the brand pack first with `references/brand-pack.md`, show two or three test stills and get a yes before going on. If they have no brand material, offer `brands/_template/` and carry on with a built-in theme.
 - **Map their stack** with section 1 of `references/sources.md`: sort the tools connected in this session into calendar, chat, mail, documents, meetings, work tracking and role systems, and pick the best source for each. Don't assume any product: someone may use Teams and Outlook, Google Chat and Drive, Notion and Linear, or a mix.
 - Identify the person: name, title, team (their chat profile, email signature, or ask).
 - Pick a role lens from `references/role-lenses.md` (a primary and, if needed, a secondary).
-- **Don't stop to ask before you start.** "Run it", "make mine" or just the skill name means: go all the way to finished files. Use your best guesses (lens from their title, period Jan. 1 to today, feed 4:5, personal only unless they asked for a company section) and state them in one line at the top. Ask a question first only when you cannot tell who the person is or what their role is.
+- **Apart from the style, don't stop to ask before you start.** "Run it", "make mine" or just the skill name means: go all the way to finished files. Use your best guesses (lens from their title, period Jan. 1 to today, feed 4:5, personal only unless they asked for a company section) and state them in one line at the top. Ask a question first only when you cannot tell who the person is or what their role is.
 - If they already said what they want (lens, moments, format, company section), use it.
 
 ### 2. Gather and count
@@ -92,9 +94,9 @@ The table:
 ### 5. Render
 
 ```bash
-python3 scripts/render.py content.public.json out/ --stills           # quick layout check, one still per scene
-python3 scripts/render.py content.public.json out/                    # video, carousel, share card, cover
-python3 scripts/render.py content.internal.json out/                  # same, with -internal file names
+python3 scripts/render.py content.public.json out/ --theme STYLE --stills   # quick layout check, one still per scene
+python3 scripts/render.py content.public.json out/ --theme STYLE           # video, carousel, share card, cover
+python3 scripts/render.py content.internal.json out/ --theme STYLE         # same, with -internal file names
 ```
 
 Options: `--format story|square`, `--theme NAME`, `--no-video`, `--gif`, `--music afrobeats|afro-house|afro-lofi|path/to/track.mp3`.
@@ -109,7 +111,7 @@ Options: `--format story|square`, `--theme NAME`, `--no-video`, `--gif`, `--musi
 
 Send the public video, cover, carousel and share card, then the internal video and carousel, clearly labelled. Paste the caption in your reply. Then show the fact table and at most three short questions (for example a number you could not count, or whether a client may be named), saying exactly what will change if they answer. End with:
 
-- which lens, period and theme you used,
+- which lens, period and style you used, and that any other style is one re-render away,
 - a reminder to check the company's social media guidelines before posting (link them if `config/company.md` or a Drive search found them).
 
 ## Never

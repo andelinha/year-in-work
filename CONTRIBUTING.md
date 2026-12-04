@@ -1,6 +1,6 @@
 # Contributing to Year in Work
 
-Thanks for helping make year-end recaps better for everyone. New scenes, themes, role lenses, data sources and fixes are all welcome.
+Thanks for helping make year-end recaps better for everyone. New scenes, styles, role lenses, data sources and fixes are all welcome.
 
 ## Ground rules
 
@@ -32,7 +32,7 @@ make test lint      # pytest and ruff
 | `scripts/count_events.py` | Counts calendar exports (.ics, CSV) for charts and fun facts |
 | `scripts/music.py` | Optional background music, composed in code |
 | `engine/engine.css`, `engine/engine.js` | Layout and animation of every scene |
-| `themes/`, `brands/_template/` | Built-in themes and the brand-kit template |
+| `themes/`, `brands/_template/` | Built-in styles (terminal, paper, ink) and the brand-kit template |
 | `schema/content.schema.json` | JSON Schema for content files |
 | `tests/` | Fast tests that need no browser |
 
@@ -43,9 +43,14 @@ make test lint      # pytest and ruff
 3. Add it to `references/scenes.md`, `schema/content.schema.json` and, if it fits, `examples/sample.json`.
 4. Attach before and after stills in feed, story and square formats to your pull request.
 
-## Adding a theme
+## Adding a style
 
-Copy `themes/paper.json`, change the colours and fonts (fonts must be under a licence that allows embedding, such as the SIL Open Font License), and check both surfaces with `make stills THEME=yourtheme`. Headlines must stay readable where the glow is brightest.
+Styles live in `themes/` as JSON, and Claude offers every installed style when it asks which one a person wants, so a new style needs no code changes.
+
+- **A deck style:** copy `themes/paper.json`, change the colours and fonts, and check both surfaces with `make stills THEME=yourstyle`. Headlines must stay readable where the glow is brightest.
+- **An ASCII style:** copy `themes/terminal.json` (it sets `"engine": "ascii"`) and change the colours or the monospace font.
+- Fonts must be under a licence that allows embedding, such as the SIL Open Font License.
+- Give it a one-line `description` (Claude reads it when offering styles) and add a row to `references/styles.md`. A test checks that every theme is listed there.
 
 ## Pull requests
 
