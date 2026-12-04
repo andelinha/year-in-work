@@ -121,6 +121,7 @@ function typed(txt, n) {
 const plain = s => s.replace(/\*/g, '');
 
 // ---------- charts
+// bars are filled with characters: # and = across, X and : up, with a dotted track for the scale
 function vbars(n, t) {
   const v = JSON.parse(n.dataset.vals), lab = JSON.parse(n.dataset.labels), hi = +n.dataset.hi, H = +n.dataset.rows;
   const nums = JSON.parse(n.dataset.shown), dl = +n.dataset.d, du = +n.dataset.u, mx = Math.max(...v) || 1, N = v.length;
@@ -130,28 +131,46 @@ function vbars(n, t) {
   for (let r = H + 1; r >= 1; r--) {
     let line = '';
     for (let j = 0; j < N; j++) {
-      const top = Math.max(1, Math.ceil(h[j] - 1e-6)), cls = j === hi ? 'a' : 'a2';
+      const top = Math.max(1, Math.round(h[j])), on = h[j] - (r - 1) >= .5;
       let cell;
       if (r === top + 1 && g(j) >= .999) { const s = String(nums[j]).slice(0, 3); cell = `<span class="${j === hi ? 'a' : 'd'}">${escH(s.padStart(Math.ceil((3 + s.length) / 2)).padEnd(3))}</span>`; }
-      else { const fill = cl(h[j] - (r - 1)); cell = fill <= 0 ? '   ' : `<span class="${cls}">${(fill >= 1 ? '█' : BLOCKS[Math.max(1, Math.round(fill * 8))]).repeat(3)}</span>`; }
+      else cell = on ? `<span class="${j === hi ? 'a' : 'a2'}">${j === hi ? 'XXX' : ':::'}</span>` : '<span class="dd"> . </span>';
       line += cell + ' ';
     }
     rows.push(line);
   }
-  rows.push('<span class="d">' + '─'.repeat(N * 4 - 1) + '</span>');
+  rows.push('<span class="d">' + '-'.repeat(N * 4 - 1) + '</span>');
   rows.push(lab.map((l, j) => `<span class="${j === hi ? 'a' : 'd'}"> ${escH(String(l).slice(0, 1))}  </span>`).join(''));
   const p = Math.floor(head);
-  rows.push(p >= 0 && p < N ? ' '.repeat(p * 4 + 1) + '<span class="a2">▲</span>' : ' ');
+  rows.push(p >= 0 && p < N ? ' '.repeat(p * 4 + 1) + '<span class="a2">^</span>' : ' ');
   n.innerHTML = rows.join('\n');
 }
 function hbars(n, t) {
   const items = JSON.parse(n.dataset.items), W = +n.dataset.w, dl = +n.dataset.d, st = +n.dataset.st, mx = Math.max(...items.map(x => x[1])) || 1;
   n.innerHTML = items.map(([label, val, shown, hl], j) => {
-    const p = E.out(cl((t - dl - j * st) / .9)), len = W * val / mx * p, full = Math.floor(len), part = EIGHTHS[Math.round((len - full) * 8) % 8];
-    const bar = '█'.repeat(full) + part, cls = hl ? 'a' : 'a2';
+    const p = E.out(cl((t - dl - j * st) / .9)), k = Math.max(0, Math.min(W, Math.round(W * val / mx * p)));
     const lab = label ? `<span class="${hl ? 'a' : 'd'}">${escH(label)}</span>\n` : '';
-    return lab + `<span class="${cls}">${bar}</span>${p > .02 ? ' ' + escH(String(shown)) : ''}`;
+    return lab + `<span class="d">[</span><span class="${hl ? 'a' : 'a2'}">${(hl ? '#' : '=').repeat(k)}</span><span class="dd">${'.'.repeat(W - k)}</span><span class="d">]</span>`
+      + (p > .02 ? ' ' + escH(String(shown)) : '');
   }).join('\n');
+}
+// a boxed header: the frame draws left to right, then the words type in, line by line
+function boxed(n, t) {
+  const lines = JSON.parse(n.dataset.lines), W = +n.dataset.w, dl = +n.dataset.d, du = +n.dataset.u;
+  if (t < dl) { n.innerHTML = ''; return; }
+  const edge = '+' + '='.repeat(W + 2) + '+', bp = cl((t - dl) / .35), shown = edge.slice(0, Math.round(bp * edge.length));
+  const total = lines.reduce((a, l) => a + plain(l).length, 0), tt = cl((t - dl - .35) / Math.max(.01, du - .35)) * total;
+  let left = Math.floor(tt + 1e-6), cur = -1;
+  const out = [`<span class="bx">${shown}</span>`];
+  lines.forEach((l, j) => {
+    const len = plain(l).length, k = Math.min(len, left); left -= k;
+    if (cur < 0 && k < len) cur = j;
+    if (bp < 1) { out.push(''); return; }
+    const blink = Math.floor(t * 2.2) % 2 === 0, caret = j === cur && tt > 0 && blink;
+    out.push(`<span class="bx">|</span> ${typed(l, k)}${caret ? '<span class="caret">_</span>' : ' '}${' '.repeat(Math.max(0, W - k - 1))} <span class="bx">|</span>`);
+  });
+  out.push(bp >= 1 ? `<span class="bx">${edge}</span>` : '');
+  n.innerHTML = out.join('\n');
 }
 function donut(n, t) {
   // A = 0 faces the viewer: keep it near that so it reads as a ring, spinning in its own plane; scaled for 0.6em-wide cells
@@ -190,7 +209,7 @@ function animate(el, t) {
       case 'fade': n.style.opacity = e; break;
       case 'type': { const txt = n.dataset.txt, len = plain(txt).length, shown = Math.floor(p * len + 1e-6);
         const typing = t >= dl && p < 1, blink = Math.floor(t * 2.2) % 2 === 0;
-        const caret = (typing || (n.dataset.caret === 'keep' && t >= dl)) && (typing || blink) ? '<span class="caret"></span>' : '';
+        const caret = (typing || (n.dataset.caret === 'keep' && t >= dl)) && (typing || blink) ? '<span class="caret">_</span>' : '';
         n.innerHTML = t < dl ? '' : typed(txt, shown) + caret; break; }
       case 'decode': { const txt = n.dataset.txt, nz = n.dataset.noise || NOISE; let out = '', idx = 0;
         for (const ch of txt) { if (ch === '\n' || ch === ' ') { out += ch; idx++; continue; }
@@ -204,6 +223,8 @@ function animate(el, t) {
       case 'hbars': hbars(n, t); break;
       case 'donut': n.style.opacity = e; donut(n, t); break;
       case 'art': n.style.opacity = e; art(n, Math.max(0, t - dl) + 2); break;
+      case 'box': boxed(n, t); break;
+      case 'print': n.style.clipPath = `inset(0 0 ${(100 * (1 - E.io(p))).toFixed(2)}% 0)`; break;
       case 'twinkle': n.querySelectorAll('span').forEach((s, j) => { s.style.opacity = t < dl ? 0 : (.25 + .75 * Math.abs(Math.sin(t * 2.2 + j * 1.7))); }); break;
       case 'on': n.classList.toggle('on', t >= dl); break;
     }
@@ -214,8 +235,6 @@ window.setFrame = (i, t) => {
   sc.forEach((el, j) => el.style.display = j === i ? 'block' : 'none');
   const el = sc[i], d = S[i], last = i === S.length - 1;
   field(el, starts[i] + t);
-  const T = starts[i] + t;
-  el.querySelectorAll('.smoke i').forEach((b, j) => { b.style.transform = `translate(${Math.sin(T * .11 + j * 2) * 6}cqw,${Math.cos(T * .09 + j) * 4}cqw)`; });
   const ex = last ? 0 : E.io(cl((t - (d.dur - .7)) / .7));
   const ta = (t - .25) * (d.speed || 1);
   animate(el, ta);

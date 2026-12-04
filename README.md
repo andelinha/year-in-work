@@ -135,7 +135,7 @@ Also available: `statement`, `stats` and `quote`. Scenes alternate between a dar
 <p align="center"><img src="docs/themes.png" alt="The same scenes in the Paper and Ink themes" width="100%"></p>
 
 - **Paper** (default): espresso and paper surfaces with a terracotta sunrise. **Ink**: navy and porcelain with a cobalt glow. Both use Instrument Serif and Instrument Sans.
-- **Terminal**: an animated ASCII look for a personal, brand-free year. A character field moves behind every scene, headlines type themselves, big numbers decode into block letters, charts are drawn in block characters and the share card prints as a receipt. One monospace face (JetBrains Mono). Use it with `--theme terminal`.
+- **Terminal**: an animated ASCII look where everything is text. Boxed headers type themselves, numbers are banners of `#` that decode, bars are filled with `#`, `=`, `:` and dots, and boxes, chips and the window are drawn with `+ - | [ ]`. Dithered character images (a watching eye, a turning globe, a sunrise over water) move inside ASCII frames, a character field drifts behind, and the share card is a receipt printed in characters. One monospace face (JetBrains Mono). Use it with `--theme terminal`.
 
 <p align="center"><img src="docs/terminal.png" alt="The Terminal theme: a dithered ASCII eye, a dot-matrix number beside a turning globe, a bar chart in block characters and fun-fact boxes" width="100%"></p>
 

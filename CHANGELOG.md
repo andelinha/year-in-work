@@ -5,7 +5,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [1.1.0] - 2026-12-04
 
 ### Added
-- **Terminal theme**: an animated ASCII look with its own engine (`engine/ascii.js`, `engine/ascii.css`, `scripts/ascii_scenes.py`). A moving character field, typed headlines, numbers that decode into block letters, block-character charts, a spinning ASCII donut, a persona badge, a trophy and a receipt-style share card. JetBrains Mono included (OFL).
+- **Terminal theme**: an animated ASCII look with its own engine (`engine/ascii.js`, `engine/ascii.css`, `scripts/ascii_scenes.py`) where everything is text. Boxed headers, `#` banner numbers from a 5x7 pixel font, bars filled with characters, boxes and frames drawn with `+ - |`, dithered character images (eye, globe, sunrise), a drifting character field and a receipt printed in characters. JetBrains Mono included (OFL).
 - `pace` in content files and `--pace` on the command line (`relaxed`, `normal`, `slow`).
 
 ### Changed

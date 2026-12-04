@@ -23,10 +23,18 @@ Every scene stays on screen until its last animation ends, plus reading time for
 
 ## Terminal theme (animated ASCII)
 
-`"theme": "terminal"` swaps the whole look for an animated terminal: green phosphor on near-black, a moving character field, typed headlines with a block caret, numbers that decode into block letters, bar charts in block characters, a spinning ASCII donut, an "achievement unlocked" persona badge, a small trophy for the win scene and a printed receipt as the share card. It reads the same content file. Two extra fields help:
+`"theme": "terminal"` swaps the whole look for an animated terminal where everything is text, with no filled shapes:
 
-- `cmd` on any scene: the command typed at the top (`"wc -l interviews.log"`, `"ls ~/certs/2026"`). Without it the kicker becomes `./kicker_in_snake_case`.
-- `timeline` items take an optional `detail` line (issuer, place).
+- Each scene opens with a section label (`[ 03 / 11 ] · // timeline`) and a typed shell command.
+- Titles are boxed headers (`+====+` / `| TITLE |`) that draw, then type in. `*accent*` words still take the accent colour.
+- Numbers are banners of `#` from a 5x7 pixel font, over a faint grid of dots. They decode out of noise.
+- Bars are filled with characters: `[#####.....]` across (`#` for the top bar, `=` for the rest, dots for the scale), and `XXX` and `:::` columns up. The donut is a spinning ASCII torus.
+- Boxes (fun facts, the persona badge, image frames, the window) are drawn with `+ - |` and carry labels on their edges. Chips and calls to action are `[ text ]`.
+- Dithered character images animate in ASCII frames: an eye on the intro, a sunrise over water on the closing scene. Set `"art"` on `intro`, `bignumber` or `closing` to `eye`, `globe` or `horizon` to change or add one, and `"art_caption"` for the frame label.
+- The persona reads as code (`persona = "The Explorer"`, a `//` comment, a `traits` array). Lessons are a checked, line-numbered list.
+- The share card is a receipt printed in characters.
+
+Extra fields: `cmd` on any scene sets the typed command (`"wc -l interviews.log"`, `"ls ~/certs/2026"`); without it the kicker becomes `./kicker_in_snake_case`. `status` on `bignumber` sets the loading line (default `counting...`). `timeline` items take an optional `detail` line (issuer, place).
 
 It has no logo or brand colours, so it suits a personal year in review. Icons, cursor clicks and floaters are not drawn; floaters become chips.
 
