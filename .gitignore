@@ -3,7 +3,9 @@ out/
 __pycache__/
 .DS_Store
 config/company.md
-content*.json
+content.json
+content.public.json
+content.internal.json
 findings.md
 data.json
 # Company brand packs usually contain trademarked logos: keep them out of public forks

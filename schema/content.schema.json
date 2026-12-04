@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/andelinha/year-in-work/schema/content.schema.json",
+  "title": "Year in Work content file",
+  "description": "Everything the renderer needs for one edition of a year-in-review. See references/scenes.md for every field.",
+  "type": "object",
+  "required": ["person", "scenes"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "theme": {"type": "string", "description": "A theme in themes/ (paper, ink) or a brand pack in brands/<name>/."},
+    "edition": {"enum": ["public", "internal"], "default": "public"},
+    "edition_label": {"type": "string"},
+    "music": {"type": "string", "description": "Off by default. afrobeats, afro-house, afro-lofi, none, or a path to a track you may share."},
+    "person": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": {"type": "string"},
+        "role": {"type": "string"},
+        "company": {"type": "string"},
+        "year": {"type": ["integer", "string"]}
+      }
+    },
+    "scenes": {"type": "array", "minItems": 1, "maxItems": 14, "items": {"$ref": "#/$defs/scene"}},
+    "summary": {"$ref": "#/$defs/summary"},
+    "caption": {"type": "string"}
+  },
+  "$defs": {
+    "value": {"type": ["string", "number"], "description": "A number with optional prefix and suffix, such as 214, \"40+\", \"$1.2M\" or \"46%\". The number part counts up."},
+    "icon": {"enum": ["chart", "users", "user-plus", "trophy", "target", "sparkle", "calendar", "check", "chat", "briefcase", "bulb", "plant", "cap", "video", "handshake", "star", "globe", "lock", "arrow"]},
+    "floater": {"oneOf": [{"type": "string"}, {"type": "object", "required": ["text"], "properties": {"text": {"type": "string"}, "icon": {"$ref": "#/$defs/icon"}, "style": {"enum": ["brand"]}}}]},
+    "scene": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {"enum": ["intro", "cover", "statement", "bignumber", "stats", "bars", "facts", "donut", "top", "timeline", "win", "persona", "list", "quote", "closing"]},
+        "kicker": {"type": "string"},
+        "title": {"type": "string", "description": "Ten words or fewer. *Words in asterisks* are set in the accent italic."},
+        "subtitle": {"type": "string"},
+        "body": {"type": "string"},
+        "mode": {"enum": ["dark", "light"]},
+        "glow": {"enum": ["", "tall", "low", "none"]},
+        "icon": {"$ref": "#/$defs/icon"},
+        "duration": {"type": "number", "minimum": 2, "maximum": 15},
+        "floaters": {"type": "array", "maxItems": 2, "items": {"$ref": "#/$defs/floater"}},
+        "watermark": {"type": ["string", "boolean"]},
+        "value": {"$ref": "#/$defs/value"},
+        "label": {"type": "string"},
+        "caption": {"type": "string"},
+        "items": {"type": "array"},
+        "stats": {"type": "array", "maxItems": 3, "items": {"type": "object", "required": ["value", "label"], "properties": {"value": {"$ref": "#/$defs/value"}, "label": {"type": "string"}, "icon": {"$ref": "#/$defs/icon"}}}},
+        "facts": {"type": "array", "maxItems": 4, "items": {"type": "object", "required": ["value", "label"], "properties": {"question": {"type": "string"}, "value": {"$ref": "#/$defs/value"}, "label": {"type": "string"}, "detail": {"type": "string"}, "icon": {"$ref": "#/$defs/icon"}}}},
+        "center": {"type": "object", "properties": {"value": {"$ref": "#/$defs/value"}, "label": {"type": "string"}}},
+        "highlight": {"oneOf": [{"const": "max"}, {"type": "integer"}]},
+        "orientation": {"enum": ["auto", "vertical", "horizontal"]},
+        "insights": {"type": "array", "items": {"type": "object", "properties": {"label": {"type": "string"}, "text": {"type": "string"}}}},
+        "traits": {"type": "array", "maxItems": 4, "items": {"type": "string"}},
+        "name": {"type": "string"},
+        "tag": {"type": "string"},
+        "cta": {"type": "string"},
+        "text": {"type": "string"},
+        "attribution": {"type": "string"}
+      }
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "kicker": {"type": "string"},
+        "title": {"type": "string"},
+        "stats": {"type": "array", "maxItems": 3, "items": {"type": "object", "properties": {"value": {"$ref": "#/$defs/value"}, "label": {"type": "string"}}}},
+        "top": {"type": "array", "maxItems": 4},
+        "top_label": {"type": "string"},
+        "persona": {"type": "string"},
+        "persona_label": {"type": "string"},
+        "facts": {"type": "array", "maxItems": 3},
+        "next": {"type": "string"}
+      }
+    }
+  }
+}
