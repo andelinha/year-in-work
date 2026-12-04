@@ -1,0 +1,27 @@
+name: Idea or feature request
+description: A new scene type, theme, chart, role lens or anything else.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to show or do?
+      description: Describe the moment in someone's year you want to capture, or the workflow you want to improve.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: Sketches, references or example data are very welcome.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of change is it?
+      options: [New scene type, New theme, Skill workflow or data sources, Renderer or output formats, Docs, Other]
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to work on this myself

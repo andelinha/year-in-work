@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Lint and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt pytest ruff jsonschema
+      - run: ruff check .
+      - run: pytest -q
+
+  render:
+    name: Render sample stills
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python scripts/render.py --check
+      - run: python scripts/render.py examples/sample.json out/paper --stills
+      - run: python scripts/render.py examples/sample.json out/ink --stills --theme ink
+      - run: python scripts/render.py examples/sample.json out/card --no-video
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sample-stills
+          path: |
+            out/*/stills/*.jpg
+            out/card/share-card.png
+            out/card/carousel.pdf

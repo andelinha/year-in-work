@@ -1,0 +1,60 @@
+"""Fast checks that need no browser: content validation, markup helpers, themes and the music composer."""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import render  # noqa: E402
+
+EXAMPLES = sorted((ROOT / "examples").glob("*.json"))
+THEMES = sorted((ROOT / "themes").glob("*.json")) + sorted((ROOT / "brands").glob("*/theme.json"))
+
+
+@pytest.mark.parametrize("path", EXAMPLES, ids=lambda p: p.name)
+def test_examples_match_the_schema(path):
+    jsonschema = pytest.importorskip("jsonschema")
+    schema = json.loads((ROOT / "schema" / "content.schema.json").read_text())
+    jsonschema.validate(json.loads(path.read_text()), schema)
+
+
+@pytest.mark.parametrize("path", THEMES, ids=lambda p: f"{p.parent.name}/{p.name}")
+def test_themes_have_every_required_field(path):
+    th = json.loads(path.read_text())
+    for mode in ("dark", "light"):
+        for key in ("bg", "ink", "muted", "accent", "pill_bg", "pill_ink", "glow", "dots", "line", "tile", "tile_ink", "stack"):
+            assert key in th["modes"][mode], f"{mode}.{key} missing"
+    for key in ("bg", "ink", "muted", "line", "chip", "chip_ink", "brand", "brand_soft", "bar", "bar2", "mint"):
+        assert key in th["card"], f"card.{key} missing"
+
+
+@pytest.mark.parametrize("theme", ["paper", "ink"])
+def test_html_only_is_self_contained(tmp_path, theme):
+    out = tmp_path / theme
+    subprocess.run([sys.executable, str(ROOT / "scripts" / "render.py"), str(ROOT / "examples" / "sample.json"), str(out),
+                    "--html-only", "--theme", theme], check=True, capture_output=True)
+    html = (out / "motion.html").read_text()
+    assert "window.SCENES" in html
+    assert "file://" not in html, "motion.html must embed its fonts and images"
+    assert (out / "card.html").exists()
+
+
+def test_helpers():
+    assert render.initials("Sam Rivera") == "SR"
+    assert render.initials("Nicola, on Slack, Mar. 26") == "N"
+    assert 'data-n="1.2"' in render.count("$1.2M", 0)
+    assert 'data-suf="%"' in render.count("46%", 0)
+    assert "<em>better</em>" in render.words("fewer screens, *better* journeys", 0)
+
+
+def test_music_composer_is_optional_and_well_formed():
+    np = pytest.importorskip("numpy")
+    import music
+    for style in ("afrobeats", "afro-house", "afro-lofi"):
+        x = music.compose(4, style, seed=1)
+        assert x.shape == (4 * music.SR, 2)
+        assert np.max(np.abs(x)) <= 1.0
+        assert np.sqrt(np.mean(x ** 2)) > 0.01, f"{style} is silent"

@@ -93,7 +93,7 @@ These are what make people stop and compare. Every fact must be counted, never g
 - **Favourite day** of the week and **favourite hour**: the most common weekday and start hour of those events ("Tuesday · 52 of my 214").
 - **Longest streak**: the most working days in a row with at least one event.
 - **Busiest single day**: the date with the most events.
-- **Most-used word or emoji** in their own Slack messages (count only the person's messages; skip names and anything internal in the public edition).
+- **Most-used word or emoji** in their own chat messages (Slack, Teams, Google Chat...) (count only the person's messages; skip names and anything internal in the public edition).
 - **Reach**: countries, time zones or teams they worked with, counted from calendar attendees or the records they keep.
 
 Write the question as a teaser the viewer can try to answer. Keep values short (a number with a unit, a day, a time, a word). Classify each fact like any other: a client's name or an internal figure never goes in the public edition.

@@ -1,4 +1,5 @@
 {
+  "$schema": "../schema/content.schema.json",
   "_note": "Sample content for a fictional person at a fictional company. Replace everything.",
   "theme": "paper",
   "person": {

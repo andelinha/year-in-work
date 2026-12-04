@@ -1,0 +1,39 @@
+name: Bug report
+description: Something renders wrong, crashes, or the skill does something unexpected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time to report this. Please don't paste private data (names of customers or candidates, internal numbers) into a public issue.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead? Screenshots of the frame help a lot.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: The command you ran and, if you can, a content file with made-up data that shows the problem.
+      placeholder: python3 scripts/render.py examples/sample.json out/ --stills --theme ink
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: Output of `python3 scripts/render.py --check`
+      render: text
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did you run it?
+      options: [Claude (web or desktop), Claude Code, Renderer on my own machine, Other]
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and Python version
+      placeholder: macOS 15, Python 3.12

@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use or adapt Year in Work, please cite it like this."
+title: "Year in Work"
+abstract: "An open-source Claude skill and renderer that turns your year at work into an animated year-in-review video, LinkedIn carousel and share card."
+type: software
+authors:
+  - given-names: Ricardo
+    family-names: Mota
+  - name: "Claude (Anthropic)"
+repository-code: "https://github.com/andelinha/year-in-work"
+license: MIT
+version: 1.0.0
+date-released: 2026-12-04
+keywords: [claude, claude-skill, year-in-review, wrapped, linkedin, data-visualization, motion-design]

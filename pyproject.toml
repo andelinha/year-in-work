@@ -1,0 +1,24 @@
+[project]
+name = "year-in-work"
+version = "1.0.0"
+description = "An open-source Claude skill that turns your year at work into an animated year-in-review video, LinkedIn carousel and share card."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [{ name = "Ricardo Mota" }, { name = "Claude (Anthropic)" }]
+dependencies = ["playwright>=1.40", "Pillow>=10.0", "numpy"]
+
+[project.urls]
+Homepage = "https://github.com/andelinha/year-in-work"
+Issues = "https://github.com/andelinha/year-in-work/issues"
+
+[tool.ruff]
+line-length = 160
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E9", "F", "B006", "B008"]
+ignore = ["F841"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
