@@ -49,7 +49,7 @@
         "label": {"type": "string"},
         "caption": {"type": "string"},
         "items": {"type": "array"},
-        "stats": {"type": "array", "maxItems": 3, "items": {"type": "object", "required": ["value", "label"], "properties": {"value": {"$ref": "#/$defs/value"}, "label": {"type": "string"}, "icon": {"$ref": "#/$defs/icon"}}}},
+        "stats": {"type": "array", "maxItems": 4, "description": "Up to 3 in the paper and ink themes, up to 4 in Terminal.", "items": {"type": "object", "required": ["value", "label"], "properties": {"value": {"$ref": "#/$defs/value"}, "label": {"type": "string"}, "icon": {"$ref": "#/$defs/icon"}}}},
         "facts": {"type": "array", "maxItems": 4, "items": {"type": "object", "required": ["value", "label"], "properties": {"question": {"type": "string"}, "value": {"$ref": "#/$defs/value"}, "label": {"type": "string"}, "detail": {"type": "string"}, "icon": {"$ref": "#/$defs/icon"}}}},
         "center": {"type": "object", "properties": {"value": {"$ref": "#/$defs/value"}, "label": {"type": "string"}}},
         "highlight": {"oneOf": [{"const": "max"}, {"type": "integer"}]},
@@ -68,7 +68,7 @@
       "properties": {
         "kicker": {"type": "string"},
         "title": {"type": "string"},
-        "stats": {"type": "array", "maxItems": 3, "items": {"type": "object", "properties": {"value": {"$ref": "#/$defs/value"}, "label": {"type": "string"}}}},
+        "stats": {"type": "array", "maxItems": 4, "description": "Up to 4 personal numbers. The Terminal receipt shows all 4; the paper and ink share cards show the first 3.", "items": {"type": "object", "properties": {"value": {"$ref": "#/$defs/value"}, "label": {"type": "string"}}}},
         "top": {"type": "array", "maxItems": 4},
         "top_label": {"type": "string"},
         "persona": {"type": "string"},
