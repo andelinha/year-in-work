@@ -17,6 +17,19 @@ A content file looks like this:
 
 Videos are silent by default. `"music"` adds a soundtrack only when the person asks for one: `"afrobeats"`, `"afro-house"` or `"afro-lofi"` (original tracks composed for the video), or a path to a track the person may share.
 
+## Pace
+
+Every scene stays on screen until its last animation ends, plus reading time for the words on it (about 200 words a minute, counting that people read while things appear). `"pace"` sets the speed of the animations: `"relaxed"` (default), `"normal"` (quicker) or `"slow"`. `--pace` on the command line does the same. A scene's `"duration"` still overrides the result.
+
+## Terminal theme (animated ASCII)
+
+`"theme": "terminal"` swaps the whole look for an animated terminal: green phosphor on near-black, a moving character field, typed headlines with a block caret, numbers that decode into block letters, bar charts in block characters, a spinning ASCII donut, an "achievement unlocked" persona badge, a small trophy for the win scene and a printed receipt as the share card. It reads the same content file. Two extra fields help:
+
+- `cmd` on any scene: the command typed at the top (`"wc -l interviews.log"`, `"ls ~/certs/2026"`). Without it the kicker becomes `./kicker_in_snake_case`.
+- `timeline` items take an optional `detail` line (issuer, place).
+
+It has no logo or brand colours, so it suits a personal year in review. Icons, cursor clicks and floaters are not drawn; floaters become chips.
+
 ## How a scene looks
 
 Scenes alternate between a **dark** and a **light** surface, like the divider slides of a good deck. Soft, blurred colour drifts slowly behind every scene, and light rises from the bottom with a fine halftone texture inside it. When the surface changes, the new one slides up from below like the next slide. Every scene opens with a small uppercase eyebrow pill (the `kicker`) and a serif headline. Data sits on white product-style cards: chart cards, ranked lists, progress lists and profile cards. A cursor visits a few scenes: it flips the fun-fact cards, bookmarks the persona and presses the closing button, then glides out of the way. The footer carries the logo or company name on the left, and the person's name, year and page number on the right.

@@ -1,0 +1,38 @@
+{
+  "name": "Terminal",
+  "engine": "ascii",
+  "description": "An animated ASCII look, quiet and editorial. Sage ink on near-black, hairline frames, a terminal window, a dithered character field that drifts like weather, letter-spaced monospace, dot-matrix numbers that decode, dithered character images (a turning globe, a watching eye, a sunrise over water) and a printed receipt as the share card. One monospace face: JetBrains Mono.",
+  "colors": {
+    "bg": "#030504",
+    "panel": "#090D0B",
+    "panel2": "#0F1512",
+    "ink": "#DCE4E0",
+    "dim": "#7A8781",
+    "dim2": "#1E2824",
+    "accent": "#9FD2BF",
+    "accent2": "#4E8B77",
+    "field": "#15201C",
+    "field2": "#2C473E",
+    "hair": "#1A2420",
+    "hair2": "#2A3731",
+    "glow": "#24443A",
+    "glow2": "#1F2C28",
+    "art_bg": "#091813",
+    "art_ink": "#2B6150",
+    "art_hi": "#BDE4D5",
+    "paper": "#ECE8DF",
+    "paper_ink": "#151614",
+    "art_mid": "#5E9E88"
+  },
+  "fonts": {
+    "mono": {
+      "files": {
+        "400": "fonts/JetBrainsMono-Regular.ttf",
+        "700": "fonts/JetBrainsMono-Bold.ttf"
+      }
+    }
+  },
+  "icons": null,
+  "logo": null,
+  "wordmark": null
+}

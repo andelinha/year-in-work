@@ -7,7 +7,8 @@
   "required": ["person", "scenes"],
   "properties": {
     "$schema": {"type": "string"},
-    "theme": {"type": "string", "description": "A theme in themes/ (paper, ink) or a brand pack in brands/<name>/."},
+    "theme": {"type": "string", "description": "A theme in themes/ (paper, ink, terminal) or a brand pack in brands/<name>/."},
+    "pace": {"enum": ["relaxed", "normal", "slow"], "description": "How fast scenes animate. Relaxed (default) leaves time to read."},
     "edition": {"enum": ["public", "internal"], "default": "public"},
     "edition_label": {"type": "string"},
     "music": {"type": "string", "description": "Off by default. afrobeats, afro-house, afro-lofi, none, or a path to a track you may share."},

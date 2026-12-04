@@ -24,6 +24,11 @@ def test_examples_match_the_schema(path):
 @pytest.mark.parametrize("path", THEMES, ids=lambda p: f"{p.parent.name}/{p.name}")
 def test_themes_have_every_required_field(path):
     th = json.loads(path.read_text())
+    if th.get("engine") == "ascii":
+        for key in ("bg", "ink", "dim", "dim2", "accent", "accent2", "field", "field2", "paper", "paper_ink"):
+            assert key in th["colors"], f"colors.{key} missing"
+        assert th["fonts"]["mono"]["files"], "the ascii engine needs a monospace font"
+        return
     for mode in ("dark", "light"):
         for key in ("bg", "ink", "muted", "accent", "pill_bg", "pill_ink", "glow", "dots", "line", "tile", "tile_ink", "stack"):
             assert key in th["modes"][mode], f"{mode}.{key} missing"
@@ -31,7 +36,7 @@ def test_themes_have_every_required_field(path):
         assert key in th["card"], f"card.{key} missing"
 
 
-@pytest.mark.parametrize("theme", ["paper", "ink"])
+@pytest.mark.parametrize("theme", ["paper", "ink", "terminal"])
 def test_html_only_is_self_contained(tmp_path, theme):
     out = tmp_path / theme
     subprocess.run([sys.executable, str(ROOT / "scripts" / "render.py"), str(ROOT / "examples" / "sample.json"), str(out),

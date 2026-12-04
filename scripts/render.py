@@ -11,6 +11,7 @@ Options:
     --stills            only write one still per scene to out/stills/, to check layout fast
     --no-video          skip the MP4 (carousel and share card only)
     --gif               also write a small preview.gif (for READMEs and chats)
+    --pace P            relaxed (default), normal or slow: how fast things animate; scenes always stay up long enough to read
     --html-only         only write motion.html and card.html (self-contained; no browser or ffmpeg needed)
     --check             say what this machine can render, then stop
     --music M           background music, off by default: "afrobeats", "afro-house" or "afro-lofi" (composed by
@@ -49,6 +50,9 @@ GLOW = {"intro": "tall", "statement": "tall", "quote": "tall", "closing": "tall"
         "bars": "low", "donut": "low", "top": "low", "timeline": "low", "list": "low", "persona": "", "stats": "", "summary": "low", "facts": "low"}
 GX = [50, 40, 60, 46, 56, 50, 36, 64]
 ALIASES = {"cover": "intro"}
+PACE = {"relaxed": 0.8, "normal": 1.0, "slow": 0.68}   # animation speed; relaxed is the default
+STAGGER = 0.085                                     # seconds between words of a headline (animation time)
+WPM_WORDS_PER_SEC = 3.3                             # comfortable on-screen reading speed (about 200 words a minute)
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 # Built-in line icons (24px grid, drawn for this project). A theme can replace any of them with
@@ -539,7 +543,25 @@ def scene_body(s, x):
 
 
 # ---------------------------------------------------------------- page
-def build(data, th, fmt_name):
+def scene_length(kind, body_html, x, speed):
+    """How long a scene stays on screen: until its last animation ends (at the chosen pace),
+    plus time to read what's on it, plus the exit. Short scenes never drop below a minimum."""
+    ends = [float(d) + float(u) for d, u in re.findall(r'data-d="([\d.]+)" data-u="([\d.]+)"', body_html)]
+    for m in re.finditer(r'class="words[^"]*" data-d="([\d.]+)">(.*?)</(?:div|h\d)>', body_html, re.S):
+        ends.append(float(m.group(1)) + m.group(2).count('class="w"') * STAGGER + 0.8)
+    if x.cursor:
+        ends.append(x.cursor["stops"][-1]["tc"] + 0.6)
+    text = re.sub(r"<[^>]+>", " ", body_html)
+    n_words = len(re.findall(r"[^\W_]+", text))
+    read = min(3.2, max(1.8, n_words / WPM_WORDS_PER_SEC * 0.45))   # people read while things appear, so count part of it
+    return round(max(DUR.get(kind, 4.6), 0.35 + (max(ends) if ends else 2) / speed + read + 0.8), 2)
+
+
+def build(data, th, fmt_name, pace_opt=None):
+    if th.get("engine") == "ascii":   # the Terminal look has its own scene builders and engine
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import ascii_scenes
+        return ascii_scenes.build(data, th, fmt_name, pace_opt, sys.modules[__name__])
     W, H = SIZES[fmt_name]
     person = data.get("person", {})
     company = person.get("company") or th.get("wordmark") or ""
@@ -567,6 +589,8 @@ def build(data, th, fmt_name):
                 m = "dark" if j == 0 or (out and out[-1] == "light") else "light"
             out.append(m)
         return out
+
+    speed = PACE.get(str(data.get("pace") or pace_opt or "relaxed"), 0.8)
 
     def page(scene_list, show_page=True):
         ms = modes(scene_list)
@@ -596,7 +620,7 @@ def build(data, th, fmt_name):
                          f'<div class="bg"><div class="sheet"><div class="blobs"><i></i><i></i><i></i></div>'
                          f'{"" if glow == "none" else "<div class=glow><div class=dots></div></div>"}</div></div>'
                          f'{wm}<div class="content">{body_html}</div>{cur}{chrome}</section>')
-            meta.append({"dur": float(s.get("duration") or DUR.get(k, 4.6)), "mode": m, "bg": th["modes"][m]["bg"],
+            meta.append({"dur": float(s.get("duration") or scene_length(k, body_html, x, speed)), "speed": speed, "mode": m, "bg": th["modes"][m]["bg"],
                          "prevBg": th["modes"][ms[i - 1]]["bg"] if i else None, "prevMode": ms[i - 1] if i else None,
                          "nextMode": ms[i + 1] if i < n - 1 else None})
         return (f'<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -711,7 +735,7 @@ def check():
 
 def main():
     argv = sys.argv[1:]
-    opts = {"--theme": None, "--format": "feed", "--music": None}
+    opts = {"--theme": None, "--format": "feed", "--music": None, "--pace": None}
     pos, flags = [], set()
     i = 0
     while i < len(argv):
@@ -732,7 +756,7 @@ def main():
     sfx = "-internal" if data.get("edition") == "internal" else ""
     if sfx:
         print("Edition: INTERNAL. Every frame carries an internal-only label. Do not post these files publicly.")
-    video_doc, meta, card_doc, (W, H), notes = build(data, th, opts["--format"])
+    video_doc, meta, card_doc, (W, H), notes = build(data, th, opts["--format"], opts["--pace"])
     (out / "motion.html").write_text(video_doc, encoding="utf-8")
     if card_doc:
         (out / "card.html").write_text(card_doc, encoding="utf-8")
@@ -760,7 +784,7 @@ def main():
         if bad:
             print(f"Check: text still overflows in scene(s) {bad}. Shorten the copy and render again.")
         shot = lambda q=92: page.screenshot(type="jpeg", quality=q)  # noqa: E731
-        hold = lambda m: max(0.5, m["dur"] - 0.6)  # noqa: E731  (all animation done, before the exit)
+        hold = lambda m: max(0.5, m["dur"] - 0.95)  # noqa: E731  (all animation done, before the exit)
 
         page.evaluate("document.body.classList.add('still')")
         if "--stills" in flags:
@@ -789,7 +813,7 @@ def main():
             cp.evaluate("loadFonts()")
             cp.evaluate("document.fonts.ready")
             cp.evaluate("fit()")
-            cp.evaluate("setFrame(0,5.2)")
+            cp.evaluate("setFrame(0, SCENES[0].dur - 0.95)")
             cp.screenshot(path=str(out / f"share-card{sfx}.png"))
             pages.append(Image.open(out / f"share-card{sfx}.png").convert("RGB").resize((W, H), Image.LANCZOS))
         # the carousel ends on the share card, one PDF page per slide

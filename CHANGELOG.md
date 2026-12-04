@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-04
+
+### Added
+- **Terminal theme**: an animated ASCII look with its own engine (`engine/ascii.js`, `engine/ascii.css`, `scripts/ascii_scenes.py`). A moving character field, typed headlines, numbers that decode into block letters, block-character charts, a spinning ASCII donut, a persona badge, a trophy and a receipt-style share card. JetBrains Mono included (OFL).
+- `pace` in content files and `--pace` on the command line (`relaxed`, `normal`, `slow`).
+
+### Changed
+- Scenes now last until their last animation ends plus reading time for the words on them, instead of a fixed length. The default pace is slower, so text stays readable; headline words, exits and transitions are gentler.
+
 ## [1.0.0] - 2026-12-04
 
 ### Added
@@ -14,4 +23,5 @@ All notable changes to this project are documented here. The format follows [Kee
 - Optional, original background music composed in code (off by default).
 - JSON Schema for content files, tests, CI that renders sample stills, and issue and pull request templates.
 
+[1.1.0]: https://github.com/andelinha/year-in-work/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/andelinha/year-in-work/releases/tag/v1.0.0

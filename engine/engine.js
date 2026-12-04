@@ -82,9 +82,9 @@ function animate(el, t) {
     }
   });
   el.querySelectorAll('.words').forEach(w => { const b = +w.dataset.d;
-    w.querySelectorAll('.w').forEach((s, j) => { const e = E.out(cl((t - b - j * .07) / .7));
+    w.querySelectorAll('.w').forEach((s, j) => { const e = E.out(cl((t - b - j * .085) / .8));
       s.style.opacity = e; s.style.transform = `translateY(${(1 - e) * .32}em)`;
-      const em = s.querySelector('em'); if (em) em.style.backgroundSize = `${100 * E.io(cl((t - b - j * .07 - .55) / .6))}% .065em`; }); });
+      const em = s.querySelector('em'); if (em) em.style.backgroundSize = `${100 * E.io(cl((t - b - j * .085 - .65) / .7))}% .065em`; }); });
 }
 
 function cursor(el, t, fade) {
@@ -115,13 +115,13 @@ window.setFrame = (i, t) => {
   sc.forEach((el, j) => el.style.display = j === i ? 'block' : 'none');
   const el = sc[i], d = S[i], last = i === S.length - 1;
   // surface: when it changes, the new one rises from below like a sheet, carrying its light
-  const wipe = !!d.prevMode && d.prevMode !== d.mode, k = wipe ? E.io(cl(t / .75)) : 1;
+  const wipe = !!d.prevMode && d.prevMode !== d.mode, k = wipe ? E.io(cl(t / .9)) : 1;
   el.querySelector('.bg').style.background = wipe ? d.prevBg : d.bg;
   const sh = el.querySelector('.sheet');
   sh.style.transform = k < 1 ? `translateY(${(1 - k) * 100}%)` : 'none';
   sh.style.borderRadius = k < 1 ? `${(1 - k) * 9}cqw ${(1 - k) * 9}cqw 0 0` : '0';
   // light rises, breathes, and settles back down before the cut
-  const ex = last ? 0 : E.io(cl((t - (d.dur - .6)) / .6));
+  const ex = last ? 0 : E.io(cl((t - (d.dur - .8)) / .8));
   const rise = E.out(cl((t - .05) / 1.5)), br = Math.sin(t * .9) * .025;
   const g = el.querySelector('.glow');
   if (g) { g.style.opacity = (.2 + .8 * rise) * (1 - .7 * ex);
@@ -131,7 +131,7 @@ window.setFrame = (i, t) => {
     b.style.transform = `translate(${amp * Math.sin(T * (.35 + j * .07))}cqw, ${(amp * .7) * Math.cos(T * (.29 + j * .05))}cqw) scale(${1 + .08 * Math.sin(T * .5 + j)})`;
     b.style.opacity = ''; });
   const blobs = el.querySelector('.blobs'); if (blobs) blobs.style.opacity = (.35 + .65 * rise) * (1 - .5 * ex);
-  const tc = wipe ? t - .3 : t;   // content waits for the new surface
+  const tc = ((wipe ? t - .35 : t) - .15) * (d.speed || 1);   // content waits for the new surface; animations run at the scene's pace
   animate(el, tc);
   cursor(el, tc, 1 - ex);
   // content leaves upwards
@@ -140,7 +140,7 @@ window.setFrame = (i, t) => {
   // chrome fades only when the surface changes between scenes
   const ch = el.querySelector('.chrome');
   const cin = d.prevMode && d.prevMode !== d.mode ? E.io(cl((t - .15) / .5)) : 1;
-  const cout = !last && d.nextMode && d.nextMode !== d.mode ? 1 - E.io(cl((t - (d.dur - .5)) / .45)) : 1;
+  const cout = !last && d.nextMode && d.nextMode !== d.mode ? 1 - E.io(cl((t - (d.dur - .7)) / .6)) : 1;
   if (ch) ch.style.opacity = Math.min(cin, cout);
 };
 

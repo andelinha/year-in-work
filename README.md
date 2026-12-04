@@ -135,6 +135,11 @@ Also available: `statement`, `stats` and `quote`. Scenes alternate between a dar
 <p align="center"><img src="docs/themes.png" alt="The same scenes in the Paper and Ink themes" width="100%"></p>
 
 - **Paper** (default): espresso and paper surfaces with a terracotta sunrise. **Ink**: navy and porcelain with a cobalt glow. Both use Instrument Serif and Instrument Sans.
+- **Terminal**: an animated ASCII look for a personal, brand-free year. A character field moves behind every scene, headlines type themselves, big numbers decode into block letters, charts are drawn in block characters and the share card prints as a receipt. One monospace face (JetBrains Mono). Use it with `--theme terminal`.
+
+<p align="center"><img src="docs/terminal.png" alt="The Terminal theme: a dithered ASCII eye, a dot-matrix number beside a turning globe, a bar chart in block characters and fun-fact boxes" width="100%"></p>
+
+- **Pace:** scenes stay on screen long enough to read. Each scene lasts until its last animation ends, plus reading time for the words on it. `"pace": "relaxed"` is the default; use `"normal"` for a quicker cut or `"slow"` for more air (or `--pace`).
 - **Your brand:** copy [`brands/_template/`](brands/_template) to `brands/<your-brand>/`, drop in your brand guide (PDF, slides, screenshots or links), logo, fonts, approved icons and imagery, and ask Claude to *"build my brand pack"*. It reads the guide, fills in `theme.json` and shows you test frames first. Brand packs are git-ignored, so trademarks stay out of public forks. Details in [`brands/README.md`](brands/README.md).
 
 ## Privacy by design

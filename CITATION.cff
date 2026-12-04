@@ -9,6 +9,6 @@ authors:
   - name: "Claude (Anthropic)"
 repository-code: "https://github.com/andelinha/year-in-work"
 license: MIT
-version: 1.0.0
+version: 1.1.0
 date-released: 2026-12-04
 keywords: [claude, claude-skill, year-in-review, wrapped, linkedin, data-visualization, motion-design]

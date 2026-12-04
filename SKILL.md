@@ -44,7 +44,7 @@ The person running the skill is the subject.
 
 ### 1. Set up
 
-- If `config/company.md` exists, read it. Otherwise find the company name from the person's email domain or chat workspace, and use the `paper` theme unless they pick another (`ls themes brands`).
+- If `config/company.md` exists, read it. Otherwise find the company name from the person's email domain or chat workspace, and use the `paper` theme unless they pick another (`ls themes brands`). For a personal, brand-free year that should stand out, offer `terminal` (animated ASCII).
 - **Their own brand.** If there is a brand pack in `brands/<name>/` with an empty or template `theme.json`, or the person shares a brand guide (upload, link or drive folder), build the brand pack first with `references/brand-pack.md`, show two or three test stills and get a yes before going on. If they have no brand material, offer `brands/_template/` and carry on with a built-in theme.
 - **Map their stack** with section 1 of `references/sources.md`: sort the tools connected in this session into calendar, chat, mail, documents, meetings, work tracking and role systems, and pick the best source for each. Don't assume any product: someone may use Teams and Outlook, Google Chat and Drive, Notion and Linear, or a mix.
 - Identify the person: name, title, team (their chat profile, email signature, or ask).
