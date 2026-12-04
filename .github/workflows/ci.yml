@@ -40,7 +40,7 @@ jobs:
       - name: Render sample stills in every style
         run: for style in themes/*.json; do python scripts/render.py examples/sample.json "out/$(basename "$style" .json)" --stills --theme "$style"; done
       - run: python scripts/render.py examples/sample.json out/card --no-video --theme terminal
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sample-stills
           path: |
