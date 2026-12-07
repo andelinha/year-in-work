@@ -221,6 +221,7 @@ references/              data sources, sharing tiers, scenes, writing, role lens
 scripts/render.py        content + theme -> HTML -> video, carousel, share card
 scripts/count_events.py  calendar exports (.ics, CSV) -> counts and fun facts
 scripts/music.py         optional background music, composed in code
+scripts/beats.py         finds a track's beat grid so the video can sync to it
 engine/                  the deck engine (engine.*) and the ASCII engine (ascii.*)
 themes/                  the styles: terminal, paper, ink
 brands/_template/        the brand kit for your own guidelines
@@ -252,7 +253,14 @@ Claude can gather and write your recap there, but the video needs code execution
 <details>
 <summary><b>Can I add music?</b></summary>
 
-Videos are silent by default. Ask for music, or pass `--music afrobeats`, `afro-house` or `afro-lofi` for an original instrumental track composed in code, or `--music your-track.mp3` for a track you have the rights to share.
+Videos are silent by default. Ask for music, or pass `--music afrobeats`, `afro-house` or `afro-lofi` for an original instrumental track composed in code, or `--music your-track.mp3` for a track you have the rights to share. With your own track, the video syncs to the beat:
+
+- every scene cut lands on a bar line;
+- big reveals land on beats;
+- the Terminal style pulses in time;
+- a `credits` scene starts where the track winds down.
+
+`--no-sync` turns this off.
 </details>
 
 <details>

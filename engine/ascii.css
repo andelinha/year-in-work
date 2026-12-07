@@ -152,3 +152,5 @@ pre{font-family:inherit;white-space:pre;font-variant-ligatures:none}
 .bot{position:absolute;right:calc(3 * var(--u));top:50%;transform:translateY(-50%);font-size:calc(2.5 * var(--u));line-height:1.15;color:var(--accent);z-index:2}
 .foot .snake{letter-spacing:0}
 .foot .dd{color:var(--dim2)}
+.cr{font-size:calc(2.2 * var(--u));line-height:1.6;color:var(--dim);white-space:pre;min-height:1.6em}
+.cr em{font-style:normal;color:var(--ink)}

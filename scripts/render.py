@@ -15,7 +15,9 @@ Options:
     --html-only         only write motion.html and card.html (self-contained; no browser or ffmpeg needed)
     --check             say what this machine can render, then stop
     --music M           background music, off by default: "afrobeats", "afro-house" or "afro-lofi" (composed by
-                        scripts/music.py), or the path to your own licensed audio file (looped or trimmed to fit)
+                        scripts/music.py), or the path to your own licensed audio file (looped or trimmed to fit).
+                        With your own file the video syncs to its beat: scene cuts land on bar lines, big reveals
+                        on beats, and a closing `credits` scene lands where the track winds down (--no-sync: off)
 
 Writes:
     out/year-in-review.mp4   animated video, H.264, 30 fps, with a silent audio track
@@ -566,8 +568,11 @@ def build(data, th, fmt_name, pace_opt=None):
     person = data.get("person", {})
     company = person.get("company") or th.get("wordmark") or ""
     scenes_in = list(data.get("scenes") or data.get("slides") or [])
-    for s in scenes_in:
-        s["type"] = ALIASES.get(s.get("type", "statement"), s.get("type", "statement"))
+    for j, s in enumerate(scenes_in):
+        if s.get("type") == "credits":   # the deck styles show credits as a quiet statement
+            scenes_in[j] = {"type": "statement", "title": s.get("title") or "Credits", "mode": s.get("mode"),
+                            "body": " · ".join(f"{a}: {b}" if a else str(b) for a, b in s.get("lines", []))}
+        scenes_in[j]["type"] = ALIASES.get(scenes_in[j].get("type", "statement"), scenes_in[j].get("type", "statement"))
     summary_scene = None
     if data.get("summary") and not any(s.get("type") == "summary" for s in scenes_in):
         summary_scene = dict(data["summary"], type="summary")
@@ -671,7 +676,35 @@ def person_name(data):
     return str((data.get("person") or {}).get("name") or "")
 
 
-def add_music(video, final, length, music, work, seed=0):
+def beat_grid(music):
+    """The beat grid of a music file (scripts/beats.py), or None when the track has no steady pulse."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import beats
+    return beats.grid(music)
+
+
+def quantize(meta, grid, last_is_credits=False):
+    """Stretch every scene to whole bars so each cut lands on a downbeat. When the last scene is the
+    credits and the track has an outro, spread spare bars over the scenes so the credits start on it."""
+    bar = grid["bar"]
+    bars = [max(1, math.ceil(m["dur"] / bar - 0.12)) for m in meta]
+    if last_is_credits and grid.get("outro") and len(bars) > 1:
+        target = round(grid["outro"] / bar)
+        spare = target - sum(bars[:-1])
+        k = 0
+        while spare > 0:
+            bars[1 + k % (len(bars) - 2) if len(bars) > 2 else 0] += 1
+            spare -= 1
+            k += 1
+    # cut on whole frames, measured from the start, so rounding never adds up into drift
+    cuts, acc = [0], 0
+    for b in bars:
+        acc += b
+        cuts.append(round(acc * bar * FPS))
+    return [dict(m, dur=(cuts[k + 1] - cuts[k]) / FPS) for k, m in enumerate(meta)]
+
+
+def add_music(video, final, length, music, work, seed=0, offset=0.0):
     """Mux the soundtrack: the composed Afro lo-fi groove, your own file, or silence."""
     src, note = None, ""
     styles = {"afrobeats": "Afrobeats track", "afro-house": "deep Afro house track", "afro-lofi": "Afro lo-fi groove"}
@@ -692,9 +725,9 @@ def add_music(video, final, length, music, work, seed=0):
             note = f"Music: {music} not found, so the video is silent."
     fade = max(0.5, length - 3)
     if src:
-        inputs = ["-stream_loop", "-1", "-i", str(src)] if music not in styles else ["-i", str(src)]
+        inputs = ["-stream_loop", "-1", "-ss", f"{offset:.3f}", "-i", str(src)] if music not in styles else ["-i", str(src)]
         lufs = -16 if music == "afro-lofi" else -14
-        af = f"afade=t=in:d=0.3,afade=t=out:st={fade:.2f}:d=3,loudnorm=I={lufs}:TP=-1.2:LRA=11"
+        af = f"afade=t=in:d={0.02 if offset else 0.3},afade=t=out:st={fade:.2f}:d=3,loudnorm=I={lufs}:TP=-1.2:LRA=11"
         cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), *inputs, "-map", "0:v", "-map", "1:a", "-af", af,
                "-t", f"{length:.2f}", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ar", "48000"]
     else:
@@ -757,6 +790,20 @@ def main():
     if sfx:
         print("Edition: INTERNAL. Every frame carries an internal-only label. Do not post these files publicly.")
     video_doc, meta, card_doc, (W, H), notes = build(data, th, opts["--format"], opts["--pace"])
+    music = opts["--music"] or data.get("music")
+    grid = None
+    if music and Path(str(music)).expanduser().exists() and "--no-sync" not in flags:
+        try:
+            grid = beat_grid(Path(str(music)).expanduser())
+        except Exception as e:  # noqa: BLE001  (no numpy or an unreadable file: keep the computed timing)
+            print(f"Beat sync: skipped ({str(e).splitlines()[0][:80]}).")
+        if grid:
+            synced = quantize(meta, grid, last_is_credits=(data.get("scenes") or [{}])[-1].get("type") == "credits")
+            old = f"window.SCENES={json.dumps(meta)};"
+            video_doc = video_doc.replace(old, f"window.BEATS={json.dumps({'beat': grid['beat'], 'bar': grid['bar']})};window.SCENES={json.dumps(synced)};")
+            meta = synced
+            print(f"Beat sync: {grid['bpm']} BPM, cuts on the bar ({grid['bar']:.2f}s), music from {grid['offset']:.2f}s"
+                  + (f", outro at {grid['outro']:.1f}s" if grid.get("outro") else ""))
     (out / "motion.html").write_text(video_doc, encoding="utf-8")
     if card_doc:
         (out / "card.html").write_text(card_doc, encoding="utf-8")
@@ -841,7 +888,7 @@ def main():
                             "-c", "copy", str(joined)], check=True)
             final = out / f"year-in-review{sfx}.mp4"
             length = sum(m["dur"] for m in meta) + 1
-            add_music(joined, final, length, opts["--music"] or data.get("music") or "none", work,
+            add_music(joined, final, length, music or "none", work, offset=grid["offset"] if grid else 0.0,
                       seed=sum(map(ord, person_name(data))))
             if "--gif" in flags:
                 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(final), "-ss", "3.6", "-t", "9", "-vf",

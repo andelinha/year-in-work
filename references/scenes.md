@@ -15,7 +15,16 @@ A content file looks like this:
 
 `"edition": "internal"` adds an "Internal · do not share" label to every frame and the suffix `-internal` to every file. `edition_label` overrides the label text.
 
-Videos are silent by default. `"music"` adds a soundtrack only when the person asks for one: `"afrobeats"`, `"afro-house"` or `"afro-lofi"` (original tracks composed for the video), or a path to a track the person may share.
+Videos are silent by default. `"music"` adds a soundtrack only when the person asks for one: `"afrobeats"`, `"afro-house"` or `"afro-lofi"` (original tracks composed for the video), or a path to a track the person may share. With a file, the renderer syncs to its beat:
+
+- it finds the tempo and the downbeats (`scripts/beats.py`) and starts the track on a downbeat;
+- it stretches every scene to whole bars, so cuts land on bar lines;
+- in Terminal, title boxes, images and the robot start on a beat, banner numbers finish on one, confetti lands on a downbeat, and bars grow one per beat;
+- if the content ends with a `credits` scene and the track has a quiet outro, spare bars are spread over the scenes so the credits start right where the music winds down.
+
+`--no-sync` turns this off.
+
+**`credits`** · `lines` (pairs of label and value, a blank label continues the line above), optional `title` and `end` (default "[Process completed]"). In Terminal it types like `cat CREDITS`, then logs out. The deck styles show it as a quiet statement. Credit the music the way its license asks (for Creative Commons tracks: title, artist and link).
 
 ## Pace
 

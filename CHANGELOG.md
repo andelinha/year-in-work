@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows [Kee
 - **Terminal theme**: an animated ASCII look with its own engine (`engine/ascii.js`, `engine/ascii.css`, `scripts/ascii_scenes.py`) where everything is text. Boxed headers, `#` banner numbers from a 5x7 pixel font, bars filled with characters, boxes and frames drawn with `+ - |`, dithered character images (eye, globe, sunrise), a drifting character field and a receipt printed in characters. JetBrains Mono included (OFL).
 - `pace` in content files and `--pace` on the command line (`relaxed`, `normal`, `slow`).
 
+### Added
+- **Beat sync.** With your own music file, cuts land on bar lines and reveals land on beats, and a new `credits` scene starts where the track winds down (`scripts/beats.py`, `--no-sync`).
+
 ### Added (Terminal)
 - Motion with a job, plus easter eggs:
   - a boot check, typos that get fixed and a counting spinner;

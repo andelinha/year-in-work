@@ -147,7 +147,7 @@ class AX:
         lines = wrap_marked(str(text).upper(), w)
         self.texts.append(text)
         u = .35 + sum(len(plain(ln)) for ln in lines) / (cps * 1.25)
-        return (f'<pre class="tbox{" big" if big else ""}" data-a="box" data-d="{d:.2f}" data-u="{u:.2f}" data-w="{w}" '
+        return (f'<pre class="tbox{" big" if big else ""}" data-a="box" data-snap="beat" data-d="{d:.2f}" data-u="{u:.2f}" data-w="{w}" '
                 f'data-lines="{esc(json.dumps(lines))}"></pre>'), d + u
 
     def label(self, s):
@@ -160,11 +160,11 @@ class AX:
         bs = bs or min(maxbs, width / (cols * DM_W))
         self.texts.append(text)
         return (f'<div class="dm" style="--bs:{bs:.2f}"><pre class="off">{off}</pre>'
-                f'<pre class="on" data-a="decode" data-noise=".:+=#   " data-d="{d:.2f}" data-u="{u:.2f}" data-txt="{esc(on)}"></pre></div>')
+                f'<pre class="on" data-a="decode" data-snap="end" data-noise=".:+=#   " data-d="{d:.2f}" data-u="{u:.2f}" data-txt="{esc(on)}"></pre></div>')
 
     def art(self, kind, w, h, d, cap="", gaze=None):
         g = f' data-gd="{gaze[0]:.2f}" data-gu="{gaze[1]:.2f}"' if gaze else ""
-        pre = f'<pre data-a="art" data-kind="{kind}" data-w="{w}" data-h="{h}" data-d="{d:.2f}" data-u=".9"{g}></pre>'
+        pre = f'<pre data-a="art" data-snap="beat" data-kind="{kind}" data-w="{w}" data-h="{h}" data-d="{d:.2f}" data-u=".9"{g}></pre>'
         return abox(pre, "art", foot=cap)
 
     def typo_for(self, s, cmd):
@@ -182,7 +182,8 @@ class AX:
     def prompt(self, s, default, d=0, label=True, cmd=None):
         cmd = cmd or s.get("cmd") or (f"./{slug(s.get('kicker'))}" if s.get("kicker") else default)
         t, e = self.typed(cmd, d + .15, "", 22, tag="span", typo=self.typo_for(s, cmd) if label else None)
-        return f'{self.label(s) if label else ""}<div class="prompt"><span class="host">{esc(self.host)}:~$</span> {t}</div>', e
+        show = "" if label else f' data-a="fade" data-d="{d:.2f}" data-u=".12"'   # a later prompt appears when it is reached
+        return f'{self.label(s) if label else ""}<div class="prompt"{show}><span class="host">{esc(self.host)}:~$</span> {t}</div>', e
 
     def chips(self, items, d):
         out = ""
@@ -274,7 +275,7 @@ def bars(s, x):
         st = .28
         rows = [[str(i.get("label", "")), v, sh, j == hi] for j, (i, v, sh) in enumerate(zip(items, vals, shown))]
         u = .9 + st * max(0, n - 1)
-        chart = (f'<pre class="g chart" data-a="hbars" data-d="{d0:.2f}" data-u="{u:.2f}" data-st="{st}" data-w="36" '
+        chart = (f'<pre class="g chart" data-a="hbars" data-snap="beat" data-d="{d0:.2f}" data-u="{u:.2f}" data-st="{st}" data-w="36" '
                  f'data-items="{esc(json.dumps(rows))}"></pre>')
         end = d0 + u
         x.texts += [r[0] for r in rows]
@@ -355,7 +356,7 @@ def persona(s, x):
     spots = [(96, 18), (98, 52), (94, 86), (3, 93), (62, 97), (84, 5), (36, 97)]
     sparks = "".join(f'<span style="left:{a}%;top:{b}%">{"*+.*"[j % 4]}</span>' for j, (a, b) in enumerate(spots))
     sp = f'<div class="sparks" data-a="twinkle" data-d="{e:.2f}" data-u=".1">{sparks}</div>'
-    bt = f'<pre class="bot" data-a="bot" data-d="{bot_d:.2f}" data-u=".3"></pre>' if s.get("bot", True) else ""
+    bt = f'<pre class="bot" data-a="bot" data-snap="beat" data-d="{bot_d:.2f}" data-u=".3"></pre>' if s.get("bot", True) else ""
     return f'{p}<div class="gap"></div>{abox(sp + bt + k + name + body + tr, "badge", "[ achievement unlocked ]")}'
 
 
@@ -367,7 +368,7 @@ def win(s, x):
     t, e2 = x.title(s.get("title"), e + 1.2)
     b, e3 = x.typed(s.get("body"), e2 + .2, "txt", 44)
     tag = x.chips([s.get("tag")] if s.get("tag") else [], e3 + .2)
-    conf = f'<pre class="confetti" data-a="confetti" data-d="{e + 1.0:.2f}" data-u="3" data-ox=".17"></pre>' if s.get("confetti", True) else ""
+    conf = f'<pre class="confetti" data-a="confetti" data-snap="down" data-d="{e + 1.0:.2f}" data-u="3" data-ox=".17"></pre>' if s.get("confetti", True) else ""
     return f"{p}<div class='gap cupwrap'>{conf}{cup}</div><div class=gap></div>{t}{b}{tag}"
 
 
@@ -402,7 +403,26 @@ def closing(s, x):
     b, e = x.typed(s.get("body"), e + .2, "txt", 46)
     cta = x.chips([f"{s.get('cta')} ->"] if s.get("cta") else [], e + .2)
     end, _ = x.typed(" ", e + .9, "", 10, keep=True, tag="span")
-    return f'{p}<div class=gap></div>{blk}<div class=gap></div>{t}{b}{cta}<div class="prompt gap"><span class="host">{esc(x.host)}:~$</span>{end}</div>'
+    last = f'<div class="prompt gap" data-a="fade" data-d="{e + .9:.2f}" data-u=".12"><span class="host">{esc(x.host)}:~$</span>{end}</div>'
+    return f'{p}<div class=gap></div>{blk}<div class=gap></div>{t}{b}{cta}{last}'
+
+
+def credits(s, x):
+    """Credits as a file: who made the music, what it was made with. Then the session ends."""
+    p, e = x.prompt(s, "cat CREDITS")
+    t, e = x.title(s.get("title") or "Credits", e + .1)
+    lines = [(str(a or ""), str(b or "")) for a, b in s.get("lines", [])]
+    w = max((len(a) for a, _ in lines), default=0) + 3
+    rows = ""
+    for a, b in lines:
+        lab = f"{a} {'.' * (w - len(a))} " if a else " " * (w + 2)
+        r, e = x.typed(f"{lab}*{b}*", e + .15, "cr", 48)
+        rows += r
+    end = ""
+    if s.get("logout", True):
+        lp, e = x.prompt(s, "", e + .5, label=False, cmd="logout")
+        end = lp + x.up(esc(s.get("end") or "[Process completed]"), e + .3, "out", .4, text="process completed")
+    return f"{p}{t}<div class=gap>{rows}</div><div class=gap></div>{end}"
 
 
 def statement(s, x):
@@ -469,7 +489,7 @@ def summary(s, x):
 
 SCENES = {"intro": intro, "bignumber": bignumber, "stats": stats, "bars": bars, "facts": facts, "donut": donut, "top": top,
           "timeline": timeline, "persona": persona, "win": win, "list": lst, "quote": quote, "closing": closing,
-          "statement": statement, "summary": summary}
+          "statement": statement, "summary": summary, "credits": credits}
 
 
 # ---------------------------------------------------------------- page

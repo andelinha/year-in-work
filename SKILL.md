@@ -101,7 +101,14 @@ python3 scripts/render.py content.internal.json out/ --theme STYLE         # sam
 
 Options: `--format story|square`, `--theme NAME`, `--no-video`, `--gif`, `--music afrobeats|afro-house|afro-lofi|path/to/track.mp3`.
 
-**Music.** Videos are silent by default. Add music only when the person asks: `--music afrobeats`, `afro-house` or `afro-lofi` are original instrumental tracks composed by `scripts/music.py` to the video's length, or pass a track the person has the rights to share. Never download or use commercial songs, and never imitate a specific copyrighted song.
+**Music.** Videos are silent by default. Add music only when the person asks: `--music afrobeats`, `afro-house` or `afro-lofi` are original instrumental tracks composed by `scripts/music.py` to the video's length, or pass a track the person has the rights to share. With their own track the video **syncs to its beat** (`scripts/beats.py`):
+
+- scene cuts land on bar lines;
+- big reveals land on beats;
+- carets blink, the background breathes and the robot waves in time;
+- a closing `credits` scene, with the artist and title as the license asks, starts where the track winds down.
+
+Add that scene whenever there is music: `{"type": "credits", "lines": [["music", "\"Title\" by Artist"], ["", "artist-site.com"]]}`. `--no-sync` keeps the original timing. Never download or use commercial songs, and never imitate a specific copyrighted song.
 
 - First run `python3 scripts/render.py --check` to see what this machine can make. Then run `--stills` and look at every still. Fix overflowing or crowded scenes by shortening copy, then render the video once per edition.
 - **When something is missing, still deliver.** No ffmpeg: `--no-video` (carousel, share card, cover). No browser or Playwright, and it can't be installed: `--html-only`, which writes a self-contained `motion.html` that plays the whole animation in any browser; publish it as an artifact if you have an Artifact tool, otherwise send the file. Say in one line what was missing and how to get the video (run the skill in Claude on the web or desktop, or install Playwright and ffmpeg).

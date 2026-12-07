@@ -7,7 +7,12 @@ const starts = S.reduce((a, s, i) => (a.push(i ? a[i - 1] + S[i - 1].dur : 0), a
 const cl = x => Math.max(0, Math.min(1, x));
 const E = { out: p => 1 - Math.pow(1 - p, 3), io: p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2,
   back: p => { const c1 = 1.2, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); } };
-let GAZE = null;   // where the intro eye looks: set while the title types, so the eye reads along
+let GAZE = null;
+// the beat grid, when the video has music: { beat, bar } in seconds, with a downbeat at t = 0
+const BEAT = window.BEATS || null;
+let GT = 0, SPEED = 1;   // global time and the current scene's pace
+const beatPhase = () => BEAT ? (GT / BEAT.beat) % 1 : 0;
+const onBeat = () => BEAT ? beatPhase() < .5 : null;   // where the intro eye looks: set while the title types, so the eye reads along
 const hash = (a, b = 0) => { let h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263)) >>> 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
 const NOISE = '▖▗▘▙▚▛▜▝▞▟░▒▓#%&@$*+=:';
@@ -73,7 +78,7 @@ const ARTS = {
   },
   eye(c, r, W, H, t) {
     const Rw = W * .6 * .32, x = (c + .5 - W / 2) * .6 / Rw, y = (r + .5 - H / 2 - H * .04) * 1.02 / Rw;
-    const ph = t % 5.2, open = ph > 4.75 ? Math.abs(Math.cos((ph - 4.75) / .45 * Math.PI)) * .92 + .08 : 1;
+    const cyc = BEAT ? 2 * BEAT.bar : 5.2, ph = (BEAT ? GT : t) % cyc, c0 = cyc - .45, open = ph > c0 ? Math.abs(Math.cos((ph - c0) / .45 * Math.PI)) * .92 + .08 : 1;
     const lid = .5 * open * Math.max(0, 1 - x * x) * (y < 0 ? 1.08 : .9);
     const brow = Math.abs(y + .7 - x * x * .3) < .05 && Math.abs(x) < .95;
     if (Math.abs(y) > lid) {
@@ -148,7 +153,7 @@ function vbars(n, t) {
   n.innerHTML = rows.join('\n');
 }
 function hbars(n, t) {
-  const items = JSON.parse(n.dataset.items), W = +n.dataset.w, dl = +n.dataset.d, st = +n.dataset.st, mx = Math.max(...items.map(x => x[1])) || 1;
+  const items = JSON.parse(n.dataset.items), W = +n.dataset.w, dl = +n.dataset.d, st = BEAT ? BEAT.beat * SPEED : +n.dataset.st, mx = Math.max(...items.map(x => x[1])) || 1;
   n.innerHTML = items.map(([label, val, shown, hl], j) => {
     const q = cl((t - dl - j * st) / .9), p = E.back(q), k = Math.max(0, Math.min(W, Math.round(W * val / mx * p)));
     const lab = label ? `<span class="${hl ? 'a' : 'd'}">${escH(label)}</span>\n` : '';
@@ -168,7 +173,7 @@ function boxed(n, t) {
     const len = plain(l).length, k = Math.min(len, left); left -= k;
     if (cur < 0 && k < len) cur = j;
     if (bp < 1) { out.push(''); return; }
-    const blink = Math.floor(t * 2.2) % 2 === 0, caret = j === cur && tt > 0 && blink;
+    const blink = BEAT ? onBeat() : Math.floor(t * 2.2) % 2 === 0, caret = j === cur && tt > 0 && blink;
     out.push(`<span class="bx">|</span> ${typed(l, k)}${caret ? '<span class="caret">_</span>' : ' '}${' '.repeat(Math.max(0, W - k - 1))} <span class="bx">|</span>`);
   });
   out.push(bp >= 1 ? `<span class="bx">${edge}</span>` : '');
@@ -235,13 +240,25 @@ function confetti(n, t) {   // follow-through on the win: characters burst out o
 }
 function bot(n, t) {   // a small robot that waves and blinks next to the persona
   const dl = +n.dataset.d; if (t < dl) { n.innerHTML = ''; return; }
-  const a = t - dl, wave = Math.floor(a * 3) % 2 === 0 && a < 4.5, blink = a % 2.6 > 2.45, happy = a > 1.2;
+  const a = t - dl, wave = BEAT ? Math.floor(GT / BEAT.beat) % 2 === 0 : Math.floor(a * 3) % 2 === 0 && a < 4.5, blink = a % 2.6 > 2.45, happy = a > 1.2;
   const eyes = blink ? '-_-' : happy ? '^_^' : 'o_o';
   n.textContent = `   _|_\n  [${eyes}]\n ${wave ? '\\' : '/'}|___|${wave ? '/' : '\\'}\n   d b`;
 }
 
 // ---------- fit: shrink the column until each scene fits
+function snapToBeats() {   // move reveals onto the beat: starts on a beat or downbeat, banners finish on one
+  if (!BEAT || window.__snapped) return; window.__snapped = true;
+  sc.forEach((el, i) => el.querySelectorAll('[data-snap]').forEach(n => {
+    const sp = S[i].speed || 1, d = +n.dataset.d, u = +n.dataset.u || 0, mode = n.dataset.snap;
+    const g = starts[i] + .25 + (mode === 'end' ? d + u : d) / sp;
+    let target = Math.round(g / BEAT.beat) * BEAT.beat;
+    if (mode === 'down') { const next = Math.ceil(g / BEAT.bar - 1e-6) * BEAT.bar; if (next - g < .7) target = next; }
+    const nd = (target - starts[i] - .25) * sp - (mode === 'end' ? u : 0);
+    if (nd >= 0 && target < starts[i] + S[i].dur - .8) n.dataset.d = nd.toFixed(3);
+  }));
+}
 window.fit = () => {
+  snapToBeats();
   measureField();
   const bad = [];
   sc.forEach((el, i) => {
@@ -262,7 +279,7 @@ function animate(el, t) {
       case 'up': n.style.opacity = e; n.style.transform = `translateY(${(1 - e) * 1.6}cqw)`; break;
       case 'fade': n.style.opacity = e; break;
       case 'type': { const txt = n.dataset.txt, len = plain(txt).length, shown = Math.floor(p * len + 1e-6);
-        const typing = t >= dl && p < 1, blink = Math.floor(t * 2.2) % 2 === 0;
+        const typing = t >= dl && p < 1, blink = BEAT ? onBeat() : Math.floor(t * 2.2) % 2 === 0;
         const caret = (typing || (n.dataset.caret === 'keep' && t >= dl)) && (typing || blink) ? '<span class="caret">_</span>' : '';
         const body = n.dataset.typo ? escH(typoText(txt, n.dataset.typo, Math.floor(p * (len + 2 * (n.dataset.typo.length - 1 - n.dataset.typo.indexOf('|')) + 3) + 1e-6))) : typed(txt, shown);
         n.innerHTML = t < dl ? '' : body + caret; break; }
@@ -296,7 +313,13 @@ function animate(el, t) {
 window.setFrame = (i, t) => {
   sc.forEach((el, j) => el.style.display = j === i ? 'block' : 'none');
   const el = sc[i], d = S[i], last = i === S.length - 1;
+  GT = starts[i] + t; SPEED = d.speed || 1;
   field(el, starts[i] + t);
+  if (BEAT) {
+    const bp = beatPhase(), pulse = Math.exp(-bp * 7), down = Math.floor(GT / BEAT.beat + 1e-6) % 4 === 0;
+    const f = el.querySelector('.field'); if (f) f.style.opacity = (.62 + .38 * pulse).toFixed(3);
+    el.querySelectorAll('.frame .st').forEach(s => { s.textContent = down && bp < .3 ? '*' : '+'; s.style.transform = `scale(${(1 + (down ? .8 : .25) * pulse).toFixed(3)})`; });
+  }
   const ex = last ? 0 : E.io(cl((t - (d.dur - .7)) / .7));
   const ta = (t - .25) * (d.speed || 1);
   animate(el, ta);
@@ -305,7 +328,7 @@ window.setFrame = (i, t) => {
   // the snake in the footer eats one more dot per scene, and the apple on the last one
   const sn = el.querySelector('.snake');
   if (sn) { const n = S.length, per = 3, hp = Math.round((i + E.io(cl(t / 1.1))) * per), end = n * per;
-    sn.innerHTML = '<span class="a2">' + '='.repeat(Math.max(0, Math.min(hp, end) - 1)) + '</span><span class="a">' + (hp >= end ? '@' : '>') + '</span>'
+    sn.innerHTML = '<span class="a2">' + '='.repeat(Math.max(0, Math.min(hp, end) - 1)) + '</span><span class="a">' + (hp >= end ? '@' : (BEAT && !onBeat() ? '›' : '>')) + '</span>'
       + '<span class="dd">' + '.'.repeat(Math.max(0, end - hp)) + '</span>' + (hp >= end ? ' <span class="a">+1</span>' : '<span class="a2">*</span>'); }
   const fin = cl(t / .35); c.style.filter = fin < 1 ? `brightness(${1 + (1 - fin) * .8})` : 'none';
 };
