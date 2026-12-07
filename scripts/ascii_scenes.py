@@ -121,14 +121,16 @@ class AX:
         self.year = str(person.get("year") or "")
         self.texts = []
 
-    def typed(self, text, d, cls="h", cps=30, keep=False, tag="div"):
+    def typed(self, text, d, cls="h", cps=30, keep=False, tag="div", typo=None):
         text = str(text or "")
         if not text:
             return "", d
         self.texts.append(text)
-        u = max(.3, len(plain(text)) / (cps * 1.25))
+        keys = len(plain(text)) + (2 * len(typo[1]) + 3 if typo else 0)
+        u = max(.3, keys / (cps * 1.25))
         caret = ' data-caret="keep"' if keep else ""
-        return f'<{tag} class="{cls}" data-a="type" data-d="{d:.2f}" data-u="{u:.2f}" data-txt="{esc(text)}"{caret}></{tag}>', d + u
+        ty = f' data-typo="{typo[0]}|{esc(typo[1])}"' if typo else ""
+        return f'<{tag} class="{cls}" data-a="type" data-d="{d:.2f}" data-u="{u:.2f}" data-txt="{esc(text)}"{caret}{ty}></{tag}>', d + u
 
     def up(self, inner, d, cls="", u=.6, tag="div", text=""):
         if text:
@@ -160,14 +162,27 @@ class AX:
         return (f'<div class="dm" style="--bs:{bs:.2f}"><pre class="off">{off}</pre>'
                 f'<pre class="on" data-a="decode" data-noise=".:+=#   " data-d="{d:.2f}" data-u="{u:.2f}" data-txt="{esc(on)}"></pre></div>')
 
-    def art(self, kind, w, h, d, cap=""):
-        pre = f'<pre data-a="art" data-kind="{kind}" data-w="{w}" data-h="{h}" data-d="{d:.2f}" data-u=".9"></pre>'
+    def art(self, kind, w, h, d, cap="", gaze=None):
+        g = f' data-gd="{gaze[0]:.2f}" data-gu="{gaze[1]:.2f}"' if gaze else ""
+        pre = f'<pre data-a="art" data-kind="{kind}" data-w="{w}" data-h="{h}" data-d="{d:.2f}" data-u=".9"{g}></pre>'
         return abox(pre, "art", foot=cap)
 
-    def prompt(self, s, default, d=0):
-        cmd = s.get("cmd") or (f"./{slug(s.get('kicker'))}" if s.get("kicker") else default)
-        t, e = self.typed(cmd, d + .15, "", 22, tag="span")
-        return f'{self.label(s)}<div class="prompt"><span class="host">{esc(self.host)}:~$</span> {t}</div>', e
+    def typo_for(self, s, cmd):
+        """A realistic slip on a few commands (two letters swapped, then fixed). "typo": false turns it off."""
+        if s.get("typo") is False or (s.get("typo") is None and self.i % 4 != 1):
+            return None
+        for m in re.finditer(r"[A-Za-z]{5,}", cmd):
+            if m.start() == 0:
+                continue
+            j = m.start() + 2
+            if cmd[j] != cmd[j + 1]:
+                return (j, cmd[j + 1] + cmd[j])
+        return None
+
+    def prompt(self, s, default, d=0, label=True, cmd=None):
+        cmd = cmd or s.get("cmd") or (f"./{slug(s.get('kicker'))}" if s.get("kicker") else default)
+        t, e = self.typed(cmd, d + .15, "", 22, tag="span", typo=self.typo_for(s, cmd) if label else None)
+        return f'{self.label(s) if label else ""}<div class="prompt"><span class="host">{esc(self.host)}:~$</span> {t}</div>', e
 
     def chips(self, items, d):
         out = ""
@@ -190,17 +205,29 @@ def num(v):
 
 # ---------------------------------------------------------------- scenes
 def intro(s, x):
-    p, e = x.prompt(s, "whoami")
+    b, t0 = "", 0
+    if s.get("boot", True):
+        lines = s.get("boot_lines") or [[f"year-in-work v{x.year or '1'}.12 (tty1)", ""], ["checking memories", "[ OK ]"],
+                                         [f"mounting /{x.year or 'year'}", "[ OK ]"], ["loading highlights", "[ OK ]"]]
+        w = max(len(a) for a, _ in lines) + 6
+        lines = [[a if not ok else a + " " + "." * (w - len(a)), ok] for a, ok in lines]
+        x.texts.append("boot")
+        b = f'<pre class="boot" data-a="boot" data-d="0" data-u="1.9" data-lines="{esc(json.dumps(lines))}"></pre>'
+        t0 = 2.0
+    p, e = x.prompt(s, "whoami", t0)
     who = s.get("subtitle") or " · ".join(v for v in (x.person.get("name"), x.person.get("role")) if v)
     w, e = x.typed(who, e + .15, "out", 44)
-    eye = x.art(s.get("art", "eye"), 162, 36, e + .1, s.get("art_caption", "[ observes · learns · evolves ]"))
-    t, _ = x.title(s.get("title"), e + 1.0, True)
-    return f"{p}{w}<div class=gap></div>{eye}<div class=gap></div>{t}"
+    title_d = e + 1.0
+    t, te = x.title(s.get("title"), title_d, True)
+    eye = x.art(s.get("art", "eye"), 162, 36, e + .1, s.get("art_caption", "[ observes · learns · evolves ]"), gaze=(title_d + .35, te - title_d - .35))
+    return f"{b}{p}{w}<div class=gap></div>{eye}<div class=gap></div>{t}"
 
 
 def bignumber(s, x):
     p, e = x.prompt(s, "count")
-    st, e = x.typed(s.get("status") or "counting...", e + .1, "out", 30)
+    st = f'<div class="out" data-a="spin" data-d="{e + .1:.2f}" data-u="1.1" data-txt="{esc(s.get("status") or "counting...")}"></div>'
+    x.texts.append("counting")
+    e += 1.2
     blk = x.block(s.get("value"), 7, e + .1, 4.2, 74 if not s.get("art") else 44)
     globe = x.art(s.get("art"), 56, 30, e) if s.get("art") else ""
     lab, e2 = x.typed(f'// {plain(s.get("label"))}', e + 1.3, "blk-label", 30)
@@ -321,13 +348,15 @@ def persona(s, x):
     p, e = x.prompt(s, "./persona --reveal")
     k, e = x.typed("> " + str(s.get("kicker") or "work persona found"), e + .2, "out a2", 40)
     name, e = x.typed(f'persona = *"{s.get("name", "")}"*', e + .3, "code big", 22)
+    bot_d = e
     body, e = x.typed(f'// {s.get("body")}' if s.get("body") else "", e + .2, "code cm", 44)
     traits = ", ".join(f'*"{str(t).lower()}"*' for t in s.get("traits", [])[:4])
     tr, e = x.typed(f"traits = [{traits}]" if traits else "", e + .2, "code", 40)
     spots = [(96, 18), (98, 52), (94, 86), (3, 93), (62, 97), (84, 5), (36, 97)]
     sparks = "".join(f'<span style="left:{a}%;top:{b}%">{"*+.*"[j % 4]}</span>' for j, (a, b) in enumerate(spots))
     sp = f'<div class="sparks" data-a="twinkle" data-d="{e:.2f}" data-u=".1">{sparks}</div>'
-    return f'{p}<div class="gap"></div>{abox(sp + k + name + body + tr, "badge", "[ achievement unlocked ]")}'
+    bt = f'<pre class="bot" data-a="bot" data-d="{bot_d:.2f}" data-u=".3"></pre>' if s.get("bot", True) else ""
+    return f'{p}<div class="gap"></div>{abox(sp + bt + k + name + body + tr, "badge", "[ achievement unlocked ]")}'
 
 
 def win(s, x):
@@ -338,7 +367,8 @@ def win(s, x):
     t, e2 = x.title(s.get("title"), e + 1.2)
     b, e3 = x.typed(s.get("body"), e2 + .2, "txt", 44)
     tag = x.chips([s.get("tag")] if s.get("tag") else [], e3 + .2)
-    return f"{p}<div class=gap>{cup}</div><div class=gap></div>{t}{b}{tag}"
+    conf = f'<pre class="confetti" data-a="confetti" data-d="{e + 1.0:.2f}" data-u="3" data-ox=".17"></pre>' if s.get("confetti", True) else ""
+    return f"{p}<div class='gap cupwrap'>{conf}{cup}</div><div class=gap></div>{t}{b}{tag}"
 
 
 def lst(s, x):
@@ -360,7 +390,13 @@ def quote(s, x):
 
 def closing(s, x):
     nxt = s.get("watermark") if isinstance(s.get("watermark"), str) else (str(int(x.year) + 1) if x.year.isdigit() else "next")
-    p, e = x.prompt(s, f'echo "see you in {nxt}"')
+    if s.get("joke", True) and x.year:
+        p1, e = x.prompt(s, "", 0, cmd=f"sudo rm -rf {x.year}")
+        err = x.up(esc(f"rm: cannot remove '{x.year}': memories are read-only"), e + .25, "out a2", .4, text="memories are read-only")
+        p2, e = x.prompt(s, f'echo "see you in {nxt}"', e + .9, label=False)
+        p = p1 + err + p2
+    else:
+        p, e = x.prompt(s, f'echo "see you in {nxt}"')
     blk = x.art(s.get("art", "horizon"), 162, 32, e + .1, f"[ {nxt} -> ]")
     t, e = x.title(s.get("title"), e + 1.0, True)
     b, e = x.typed(s.get("body"), e + .2, "txt", 46)
@@ -398,6 +434,9 @@ def summary(s, x):
     lines.append(edge)
     lines.append(side(f'<span class="a">{center(str(s.get("title") or "year in work").upper())}</span>'))
     lines.append(side(center(f"RECEIPT #{year} · {str(pr.get('name', '')).upper()}")))
+    cashier = s.get("cashier", "claude")
+    if cashier:
+        lines.append(side(f'<span class="d">{center(f"CASHIER: {str(cashier).upper()} · TERMINAL 01")}</span>'))
     role = str(pr.get("role") or "")
     for r in textwrap.wrap(role, W)[:2]:
         lines.append(side(f'<span class="d">{center(r)}</span>'))
@@ -421,6 +460,8 @@ def summary(s, x):
     lines.append(side(esc(code)))
     nxt = str(int(year) + 1) if year.isdigit() else "NEXT YEAR"
     lines.append(side(center(s.get("next") or f"THANK YOU · SEE YOU IN {nxt}")))
+    if s.get("small_print", True):
+        lines.append(side(f'<span class="d">{center(s.get("small_print") if isinstance(s.get("small_print"), str) else "NO REFUNDS ON TIME WELL SPENT")}</span>'))
     lines.append("\\/" * ((W + 4) // 2))
     x.texts.append("receipt")
     return f'<pre class="receipt" data-a="print" data-d=".2" data-u="1.6">{chr(10).join(lines)}</pre>'
@@ -484,14 +525,14 @@ def build(data, th, fmt_name, pace_opt, R):
             body = SCENES.get(k, statement)(s, x)
             rib = f'<div class="ribbon">[ {esc(data.get("edition_label") or "internal · do not share")} ]</div>' if internal else ""
             page_no = f"{i + 1:02d} / {n:02d}"
-            prog = "[ receipt.txt ]" if card else "[" + "#" * (i + 1) + "." * (n - i - 1) + "]"
+            prog = esc("[ receipt.txt ]") if card else '<span class="snake"></span>'
             frame = (f'<div class="frame"><i class="v l"></i><i class="v r"></i><i class="hz"></i>{ticks}<span class="st l">+</span><span class="st r">+</span>'
                      f'<span class="lab l">{esc(name.upper())}</span><span class="lab r">YEAR IN WORK · {esc(year)}</span></div>')
             inner = f'<div class="content">{body}</div>'
             if not card:
                 inner = abox(inner, "win", f"[ {first}@{year or 'work'} -- zsh ]")
             parts.append(f'<section class="scene k-{k}" id="s{i}"><pre class="field"></pre>{frame}{rib}'
-                         f'{inner}<div class="foot"><span>{esc(prog)}</span><span class="r">{"" if card else page_no}</span></div>'
+                         f'{inner}<div class="foot"><span>{prog}</span><span class="r">{"" if card else (("<span class=dd>↑↑↓↓←→←→BA</span>   " if i == n - 1 else "") + page_no)}</span></div>'
                          f'<div class="vig"></div></section>')
             meta.append({"dur": float(s.get("duration") or length(k, body, x, speed, R)), "speed": speed})
         doc = (f'<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'

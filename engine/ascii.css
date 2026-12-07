@@ -140,3 +140,15 @@ pre{font-family:inherit;white-space:pre;font-variant-ligatures:none}
 .receipt{font-size:calc(2.15 * var(--u));line-height:1.42;color:var(--ink)}
 .receipt .a{color:var(--accent)}
 .k-summary .content{position:absolute;left:calc(7 * var(--u));right:calc(7 * var(--u));top:max(calc(9 * var(--u)),7cqh);bottom:max(calc(8 * var(--u)),6.5cqh);align-items:center}
+
+/* easter eggs and small characters */
+.boot{position:absolute;left:0;top:0;font-size:calc(2.05 * var(--u));line-height:1.55;color:var(--dim);z-index:4}
+.content.booting>:not(.boot){visibility:hidden}
+.cupwrap{position:relative;width:100%}
+.cupwrap>.confetti{top:calc(-12 * var(--u));bottom:0;left:0;right:0}
+.confetti{position:absolute;pointer-events:none;font-size:calc(2.2 * var(--u));line-height:1.1;z-index:3;overflow:hidden}
+.confetti .ink{color:var(--ink)}
+.ab.badge:has(.bot){padding-right:calc(15 * var(--u))}
+.bot{position:absolute;right:calc(3 * var(--u));top:50%;transform:translateY(-50%);font-size:calc(2.5 * var(--u));line-height:1.15;color:var(--accent);z-index:2}
+.foot .snake{letter-spacing:0}
+.foot .dd{color:var(--dim2)}

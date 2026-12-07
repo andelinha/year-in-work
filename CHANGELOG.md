@@ -8,6 +8,15 @@ All notable changes to this project are documented here. The format follows [Kee
 - **Terminal theme**: an animated ASCII look with its own engine (`engine/ascii.js`, `engine/ascii.css`, `scripts/ascii_scenes.py`) where everything is text. Boxed headers, `#` banner numbers from a 5x7 pixel font, bars filled with characters, boxes and frames drawn with `+ - |`, dithered character images (eye, globe, sunrise), a drifting character field and a receipt printed in characters. JetBrains Mono included (OFL).
 - `pace` in content files and `--pace` on the command line (`relaxed`, `normal`, `slow`).
 
+### Added (Terminal)
+- Motion with a job, plus easter eggs:
+  - a boot check, typos that get fixed and a counting spinner;
+  - bars that overshoot and settle, with a `<-- top` callout;
+  - an eye that reads along with the title, a waving persona robot and confetti from the trophy;
+  - a `sudo rm -rf` joke on the closing, receipt small print, a snake progress bar and a Konami hint;
+  - exits that wipe like `clear`.
+  Each can be turned off in the content file.
+
 ### Changed
 - **Style-agnostic.** The skill asks which style the person wants before it builds (terminal, paper, ink or their brand, plus any style installed in `themes/`), with the best fit first and a default when nobody answers. New `references/styles.md`; the README, banner, preview and scene gallery now show every style.
 - Scenes now last until their last animation ends plus reading time for the words on them, instead of a fixed length. The default pace is slower, so text stays readable; headline words, exits and transitions are gentler.

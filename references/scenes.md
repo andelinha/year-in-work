@@ -36,6 +36,31 @@ Every scene stays on screen until its last animation ends, plus reading time for
 
 Extra fields: `cmd` on any scene sets the typed command (`"wc -l interviews.log"`, `"ls ~/certs/2026"`); without it the kicker becomes `./kicker_in_snake_case`. `status` on `bignumber` sets the loading line (default `counting...`). `timeline` items take an optional `detail` line (issuer, place).
 
+**Motion with a job.** Every animation in Terminal does something:
+
+- **Staging:** one thing happens at a time. A short boot check clears before `whoami` types.
+- **Anticipation:** a `counting...` spinner runs before a number lands, and an empty grid of dots waits for the banner.
+- **Follow-through:** bars overshoot a character and settle, then the top bar gets a `<-- top` callout.
+- **Secondary action:**
+  - the intro eye reads along as the title types, then blinks;
+  - a small robot waves beside the persona;
+  - confetti bursts out of the trophy.
+- **Continuity:** the footer progress bar is a snake that eats one more dot per scene and the apple on the last one.
+- **Exits:** they wipe from the bottom up like `clear`.
+- **Timing:** reading time decides how long a scene stays.
+
+**Easter eggs.** Each one can be turned off:
+
+| Easter egg | Where | Switch |
+|---|---|---|
+| Boot check (`checking memories ... [ OK ]`) | `intro` | `"boot": false`, or your own lines in `"boot_lines": [["text", "[ OK ]"], ...]` |
+| A typo that gets noticed and fixed | every fourth command | `"typo": false` on a scene, or `"typo": true` to force one |
+| `sudo rm -rf 2026`, answered by "memories are read-only" | `closing` | `"joke": false` |
+| A waving robot | `persona` | `"bot": false` |
+| Confetti from the trophy | `win` | `"confetti": false` |
+| `CASHIER: CLAUDE` and "no refunds on time well spent" | the receipt | `summary.cashier` (text, or `false`) and `summary.small_print` (text, or `false`) |
+| A snake progress bar, and a Konami code hint on the last scene | footer | always on |
+
 It has no logo or brand colours, so it suits a personal year in review. Icons, cursor clicks and floaters are not drawn; floaters become chips.
 
 ## How a scene looks

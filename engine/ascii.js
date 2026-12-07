@@ -5,7 +5,9 @@
 const S = window.SCENES, TOTAL = S.reduce((a, s) => a + s.dur, 0);
 const starts = S.reduce((a, s, i) => (a.push(i ? a[i - 1] + S[i - 1].dur : 0), a), []);
 const cl = x => Math.max(0, Math.min(1, x));
-const E = { out: p => 1 - Math.pow(1 - p, 3), io: p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2 };
+const E = { out: p => 1 - Math.pow(1 - p, 3), io: p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2,
+  back: p => { const c1 = 1.2, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); } };
+let GAZE = null;   // where the intro eye looks: set while the title types, so the eye reads along
 const hash = (a, b = 0) => { let h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263)) >>> 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
 const NOISE = '▖▗▘▙▚▛▜▝▞▟░▒▓#%&@$*+=:';
@@ -80,7 +82,7 @@ const ARTS = {
       const lash = y < 0 && Math.abs(y) - lid < .11 && Math.abs(x) < .92 && Math.sin(x * 46 + (Math.abs(y) - lid) * 30) > .55;
       return edge ? .95 : lash ? .7 : crease ? .5 : brow ? .5 : .16 + .1 * Math.sin(x * 3 + y * 5) + .08 * Math.sin(x * 23 - y * 11) + (hash(c, r) - .5) * .08;
     }
-    const gx = .1 * Math.sin(t * .55), gy = .03 * Math.sin(t * .8), ir = .38, dx = x - gx, dy = y - gy, dist = Math.hypot(dx, dy);
+    const gx = GAZE === null ? .1 * Math.sin(t * .55) : GAZE, gy = GAZE === null ? .03 * Math.sin(t * .8) : .09, ir = .38, dx = x - gx, dy = y - gy, dist = Math.hypot(dx, dy);
     if (Math.hypot(dx + .11, dy + .12) < .075) return 1;
     if (dist < ir * .4) return .02;
     if (dist < ir) { const a = Math.atan2(dy, dx); return dist > ir * .9 ? .22 : .42 + .24 * Math.sin(a * 34 + Math.sin(a * 7) * 2) + .2 * (1 - dist / ir); }
@@ -148,10 +150,10 @@ function vbars(n, t) {
 function hbars(n, t) {
   const items = JSON.parse(n.dataset.items), W = +n.dataset.w, dl = +n.dataset.d, st = +n.dataset.st, mx = Math.max(...items.map(x => x[1])) || 1;
   n.innerHTML = items.map(([label, val, shown, hl], j) => {
-    const p = E.out(cl((t - dl - j * st) / .9)), k = Math.max(0, Math.min(W, Math.round(W * val / mx * p)));
+    const q = cl((t - dl - j * st) / .9), p = E.back(q), k = Math.max(0, Math.min(W, Math.round(W * val / mx * p)));
     const lab = label ? `<span class="${hl ? 'a' : 'd'}">${escH(label)}</span>\n` : '';
     return lab + `<span class="d">[</span><span class="${hl ? 'a' : 'a2'}">${(hl ? '#' : '=').repeat(k)}</span><span class="dd">${'.'.repeat(W - k)}</span><span class="d">]</span>`
-      + (p > .02 ? ' ' + escH(String(shown)) : '');
+      + (q > .02 ? ' ' + escH(String(shown)) : '') + (hl && q >= 1 && Math.floor((t - dl - j * st - .9) * 2.4) % 6 !== 5 ? ' <span class="a2">&lt;-- top</span>' : '');
   }).join('\n');
 }
 // a boxed header: the frame draws left to right, then the words type in, line by line
@@ -186,6 +188,58 @@ function donut(n, t) {
   n.textContent = s;
 }
 
+// ---------- easter eggs and small characters with personality
+// keystrokes for a command typed with one slip: the two swapped letters are typed, noticed, deleted and fixed
+function typoText(txt, typo, k) {
+  const [i, w] = [+typo.split('|')[0], typo.split('|').slice(1).join('|')], pause = 3;
+  if (k <= i) return txt.slice(0, k);
+  if (k <= i + w.length) return txt.slice(0, i) + w.slice(0, k - i);
+  if (k <= i + w.length + pause) return txt.slice(0, i) + w;
+  if (k <= i + 2 * w.length + pause) return txt.slice(0, i) + w.slice(0, w.length - (k - i - w.length - pause));
+  return txt.slice(0, Math.min(txt.length, i + (k - i - 2 * w.length - pause)));
+}
+function boot(n, t) {   // a quick start-up check, then the screen clears
+  const lines = JSON.parse(n.dataset.lines), dl = +n.dataset.d, du = +n.dataset.u;
+  const c = n.closest('.content');
+  if (t >= dl + du) { n.style.display = 'none'; c.classList.remove('booting'); return; }
+  n.style.display = ''; c.classList.add('booting');
+  const per = (du - .35) / lines.length;
+  n.innerHTML = lines.map(([l, ok], j) => {
+    const a = (t - dl - j * per) / per; if (a < 0) return '';
+    const shown = l.slice(0, Math.ceil(cl(a * 1.6) * l.length));
+    return escH(shown) + (ok && a >= .85 ? ` <span class="a">${escH(ok)}</span>` : '');
+  }).join('\n');
+}
+function spin(n, t) {   // anticipation: a spinner while the number is counted
+  const dl = +n.dataset.d, du = +n.dataset.u, base = escH(n.dataset.txt);
+  if (t < dl) { n.innerHTML = ''; return; }
+  n.innerHTML = t < dl + du ? `${base} <span class="a">${'|/-\\'[Math.floor(t * 12) % 4]}</span>` : `${base} <span class="a">done</span>`;
+}
+function confetti(n, t) {   // follow-through on the win: characters burst out of the cup and fall away
+  const dl = +n.dataset.d, a0 = t - dl, ox = +(n.dataset.ox || .5);
+  if (a0 < 0 || a0 > 4) { n.innerHTML = ''; return; }
+  const fs = parseFloat(getComputedStyle(n).fontSize), W = Math.floor(n.clientWidth / (fs * .6)), H = Math.floor(n.clientHeight / (fs * 1.1));
+  const cells = new Map(), N = 80, top = 6;   // rows above the cup the burst may reach
+  for (let k = 0; k < N; k++) {
+    const a = a0 - hash(k, 3) * .35; if (a < 0) continue;
+    const vx = (hash(k, 2) - .5) * 22, vy = -(5 + hash(k, 4) * 8);
+    const x = Math.round(W * ox + vx * a + Math.sin(a * 5 + k) * .8), y = Math.round(top + 3 + vy * a + 7 * a * a);
+    if (x >= 0 && x < W && y >= 0 && y < H) cells.set(y * W + x, k);
+  }
+  let out = '';
+  for (let r = 0; r < H; r++) { let line = '';
+    for (let c = 0; c < W; c++) { const k = cells.get(r * W + c);
+      line += k === undefined ? ' ' : `<span class="${['a', 'a2', 'ink'][k % 3]}">${"*+o.'x"[k % 6]}</span>`; }
+    out += line + '\n'; }
+  n.innerHTML = out;
+}
+function bot(n, t) {   // a small robot that waves and blinks next to the persona
+  const dl = +n.dataset.d; if (t < dl) { n.innerHTML = ''; return; }
+  const a = t - dl, wave = Math.floor(a * 3) % 2 === 0 && a < 4.5, blink = a % 2.6 > 2.45, happy = a > 1.2;
+  const eyes = blink ? '-_-' : happy ? '^_^' : 'o_o';
+  n.textContent = `   _|_\n  [${eyes}]\n ${wave ? '\\' : '/'}|___|${wave ? '/' : '\\'}\n   d b`;
+}
+
 // ---------- fit: shrink the column until each scene fits
 window.fit = () => {
   measureField();
@@ -210,7 +264,8 @@ function animate(el, t) {
       case 'type': { const txt = n.dataset.txt, len = plain(txt).length, shown = Math.floor(p * len + 1e-6);
         const typing = t >= dl && p < 1, blink = Math.floor(t * 2.2) % 2 === 0;
         const caret = (typing || (n.dataset.caret === 'keep' && t >= dl)) && (typing || blink) ? '<span class="caret">_</span>' : '';
-        n.innerHTML = t < dl ? '' : typed(txt, shown) + caret; break; }
+        const body = n.dataset.typo ? escH(typoText(txt, n.dataset.typo, Math.floor(p * (len + 2 * (n.dataset.typo.length - 1 - n.dataset.typo.indexOf('|')) + 3) + 1e-6))) : typed(txt, shown);
+        n.innerHTML = t < dl ? '' : body + caret; break; }
       case 'decode': { const txt = n.dataset.txt, nz = n.dataset.noise || NOISE; let out = '', idx = 0;
         for (const ch of txt) { if (ch === '\n' || ch === ' ') { out += ch; idx++; continue; }
           const r = dl + du * hash(idx, 7), q = t - r;
@@ -222,8 +277,15 @@ function animate(el, t) {
       case 'vbars': vbars(n, t); break;
       case 'hbars': hbars(n, t); break;
       case 'donut': n.style.opacity = e; donut(n, t); break;
-      case 'art': n.style.opacity = e; art(n, Math.max(0, t - dl) + 2); break;
+      case 'art': { n.style.opacity = e;
+        const gd = +n.dataset.gd, gu = +n.dataset.gu, gp = gu ? (t - gd) / gu : -1;
+        GAZE = gp < 0 ? null : gp <= 1 ? -.2 + .4 * gp : gp < 1.6 ? .2 - .2 * (gp - 1) / .6 : null;
+        art(n, Math.max(0, t - dl) + 2); GAZE = null; break; }
       case 'box': boxed(n, t); break;
+      case 'boot': boot(n, t); break;
+      case 'spin': spin(n, t); break;
+      case 'confetti': confetti(n, t); break;
+      case 'bot': bot(n, t); break;
       case 'print': n.style.clipPath = `inset(0 0 ${(100 * (1 - E.io(p))).toFixed(2)}% 0)`; break;
       case 'twinkle': n.querySelectorAll('span').forEach((s, j) => { s.style.opacity = t < dl ? 0 : (.25 + .75 * Math.abs(Math.sin(t * 2.2 + j * 1.7))); }); break;
       case 'on': n.classList.toggle('on', t >= dl); break;
@@ -239,8 +301,12 @@ window.setFrame = (i, t) => {
   const ta = (t - .25) * (d.speed || 1);
   animate(el, ta);
   const c = el.querySelector('.content');
-  const jitter = ex > .02 ? (hash(Math.floor(t * 30), i) - .5) * 2.4 * ex : 0;
-  c.style.opacity = 1 - ex; c.style.transform = ex > .001 ? `translateX(${jitter}cqw)` : 'none';
+  c.style.opacity = 1 - ex * .4; c.style.clipPath = ex > .001 ? `inset(0 0 ${(ex * 100).toFixed(2)}% 0)` : 'none';
+  // the snake in the footer eats one more dot per scene, and the apple on the last one
+  const sn = el.querySelector('.snake');
+  if (sn) { const n = S.length, per = 3, hp = Math.round((i + E.io(cl(t / 1.1))) * per), end = n * per;
+    sn.innerHTML = '<span class="a2">' + '='.repeat(Math.max(0, Math.min(hp, end) - 1)) + '</span><span class="a">' + (hp >= end ? '@' : '>') + '</span>'
+      + '<span class="dd">' + '.'.repeat(Math.max(0, end - hp)) + '</span>' + (hp >= end ? ' <span class="a">+1</span>' : '<span class="a2">*</span>'); }
   const fin = cl(t / .35); c.style.filter = fin < 1 ? `brightness(${1 + (1 - fin) * .8})` : 'none';
 };
 
